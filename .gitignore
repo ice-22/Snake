@@ -1,0 +1,8 @@
+# Visual Studio local files
+.vs/
+
+# Generated build files
+out/
+
+# Personal CMake presets
+CMakeUserPresets.json
