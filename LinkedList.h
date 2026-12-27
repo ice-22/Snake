@@ -36,7 +36,8 @@ public:
 	void removeBack(); // removes the tail of the Linkedlist
 
 	bool isEmpty() const; // checks if the list is empty or not 
-	void printList() const;
+	void printList() const; // prints list from head to tail
+	void printListRev() const; // prints list from tail to head
 
 private:
 	Node* head;

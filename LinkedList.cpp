@@ -162,8 +162,21 @@ void LinkedList::printList() const
 	while (current != nullptr)
 	{
 		std::cout << (*current).getX() << ", "
-			<< (*current).getX() << std::endl;
+			<< (*current).getY() << std::endl;
 
 		current = (*current).getNextPtr();
+	}
+}
+
+void LinkedList::printListRev() const
+{
+	Node* current = tail;
+
+	while (current != nullptr)
+	{
+		std::cout << (*current).getX() << ", "
+			<< (*current).getY() << std::endl;
+
+		current = (*current).getPrevPtr();
 	}
 }
