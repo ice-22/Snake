@@ -1,9 +1,11 @@
 #pragma once
 
+#include<cstddef>
+
 class Node
 {
 public:
-	Node(int x, int y, Node* next, Node* prev);
+	Node(int x, int y, Node* next = nullptr, Node* prev = nullptr);
 
 	int getX() const; // get x-coordinate
 	int getY() const; // get y-coordinate
@@ -11,7 +13,6 @@ public:
 
 	Node* getNextPtr() const; // get the pointer to the next node
 	Node* getPrevPtr() const; // get the pointer to the previous node
-	void getPtr(Node* next, Node* y) const; // get both next and previous pointers
 
 	void setNext(Node* next); // sets the next pointer of a node
 	void setPrev(Node* prev); // sets the prev pointer of a node
@@ -42,5 +43,5 @@ public:
 private:
 	Node* head;
 	Node* tail;
-	size_t size;
+	std::size_t size;
 };

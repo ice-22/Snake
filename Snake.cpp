@@ -26,43 +26,57 @@ int main()
 	// (X,Y) = (1,0): Move right, (-1,0): Move left, (0,1): Move down, (0,-1): Move up
 	int directionX = 1;
 	int directionY = 0;
+
+	// Initial Snake
+	constexpr std::size_t INITITAL_LENGTH = 3; // Initial length of the snake
+	LinkedList snake;
+	for (std::size_t i = 0; i < INITITAL_LENGTH; i++)
+	{
+		snake.addFront(currentPosX - (40 * i), currentPosY);
+	}
+
 	while (!WindowShouldClose())
 	{	
 		// Handle key inputs and update current position
 		if (IsKeyPressed(KEY_UP))
 		{
-			currentPosY -= CELL_SIZE;
-			
-			directionX = 0;
-			directionY = -1;
+			if (directionX != 0 && directionY != 1)
+			{
+				directionX = 0;
+				directionY = -1;
+			}
 		}
 		else if (IsKeyPressed(KEY_DOWN))
 		{
-			currentPosY += CELL_SIZE;
-
-			directionX = 0;
-			directionY = 1;
+			if (directionX != 0 && directionY != -1)
+			{
+				directionX = 0;
+				directionY = 1;
+			}
 		}
 		else if (IsKeyPressed(KEY_RIGHT))
 		{
-			currentPosX += CELL_SIZE;
-
-			directionX = 1;
-			directionY = 0;
+			if (directionX != -1 && directionY != 0)
+			{
+				directionX = 1;
+				directionY = 0;
+			}
 		}
 		else if (IsKeyPressed(KEY_LEFT))
 		{
-			currentPosX -= CELL_SIZE;
-
-			directionX = -1;
-			directionY = 0;
+			if (directionX != 1 && directionY != 0)
+			{
+				directionX = -1;
+				directionY = 0;
+			}
 		}
 
+		Node* current = snake.getHead();
 		accumulatedTime += GetFrameTime();
-		if (accumulatedTime >= 0.2)
+		if (accumulatedTime >= MOVE_INTERVAL)
 		{
-			currentPosX = currentPosX + (directionX * CELL_SIZE);
-			currentPosY = currentPosY + (directionY * CELL_SIZE);
+			snake.addFront((*current).getX() + (directionX * CELL_SIZE), (*current).getY() + (directionY * CELL_SIZE));
+			snake.removeBack();
 
 			accumulatedTime -= MOVE_INTERVAL ;
 		}
@@ -70,7 +84,14 @@ int main()
 		// Render at the updated positions
 		BeginDrawing();
 		ClearBackground(BLACK);
-		DrawRectangle(currentPosX, currentPosY, CELL_SIZE, CELL_SIZE, GREEN);
+
+		current = snake.getHead();
+		while (current != nullptr)
+		{
+			DrawRectangle((*current).getX(), (*current).getY(), CELL_SIZE, CELL_SIZE, GREEN);
+			current = (*current).getNextPtr();
+		}
+
 		EndDrawing();
 	}
 

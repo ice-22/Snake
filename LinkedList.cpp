@@ -1,10 +1,11 @@
 #include "LinkedList.h"
 
 #include <iostream>
+#include <cstddef>
 
 
 // Node class:
-Node::Node(int x, int y, Node* next = nullptr, Node* prev = nullptr)
+Node::Node(int x, int y, Node* next, Node* prev)
 {
 	this->x = x;
 	this->y = y;
@@ -39,12 +40,6 @@ Node* Node::getPrevPtr() const
 	return prev;
 }
 
-void Node::getPtr(Node* next, Node* prev) const
-{
-	next = this->next;
-	prev = this->prev;
-}
-
 
 void Node::setNext(Node* next)
 {
@@ -70,7 +65,7 @@ LinkedList::~LinkedList()
 {
 	Node* temp;
 
-	for (size_t i = 0; i < size; i++)
+	for (std::size_t i = 0; i < size; i++)
 	{
 		temp = (*head).getNextPtr();
 		delete head;
