@@ -15,9 +15,11 @@ int main()
 	int currentPosX = CELL_MIDDLE_POSITION_X;
 	int currentPosY = CELL_MIDDLE_POSITION_Y;
 	
-	constexpr float MOVE_INTERVAL = 0.2; // Time intereval after which the Snake moves
-	float accumulatedTime = 0.0;
+	constexpr float MOVE_INTERVAL = 0.2; // Time intereval after which the Snake moves in a set direction
+	float accumulatedTime = 0.0; // Counts how much time has elasped after the last snake movement
 
+	// Sets the direction for continous snake movement
+	// (X,Y) = (1,0): Move right, (-1,0): Move left, (0,1): Move down, (0,-1): Move up
 	int directionX = 1;
 	int directionY = 0;
 	while (!WindowShouldClose())
