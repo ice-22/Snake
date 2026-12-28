@@ -30,44 +30,54 @@ int main()
 	// Initial Snake
 	constexpr std::size_t INITITAL_LENGTH = 3; // Initial length of the snake
 	LinkedList snake;
-	for (std::size_t i = 0; i < INITITAL_LENGTH; i++)
+	for (std::size_t i = INITITAL_LENGTH; i > 0; i--)
 	{
 		snake.addFront(currentPosX - (40 * i), currentPosY);
 	}
+
+	bool dirChange = false; // Variable to prevent 180 degree turn when pressing two keys at the same time
 
 	while (!WindowShouldClose())
 	{	
 		// Handle key inputs and update current position
 		if (IsKeyPressed(KEY_UP))
 		{
-			if (directionX != 0 && directionY != 1)
+			if (directionX != 0 && directionY != 1 && (dirChange == false))
 			{
 				directionX = 0;
 				directionY = -1;
+
+				dirChange = true;
 			}
 		}
 		else if (IsKeyPressed(KEY_DOWN))
 		{
-			if (directionX != 0 && directionY != -1)
+			if (directionX != 0 && directionY != -1 && (dirChange == false))
 			{
 				directionX = 0;
 				directionY = 1;
+
+				dirChange = true;
 			}
 		}
 		else if (IsKeyPressed(KEY_RIGHT))
 		{
-			if (directionX != -1 && directionY != 0)
+			if (directionX != -1 && directionY != 0 && (dirChange == false))
 			{
 				directionX = 1;
 				directionY = 0;
+
+				dirChange = true;
 			}
 		}
 		else if (IsKeyPressed(KEY_LEFT))
 		{
-			if (directionX != 1 && directionY != 0)
+			if (directionX != 1 && directionY != 0 && (dirChange == false))
 			{
 				directionX = -1;
 				directionY = 0;
+
+				dirChange = true;
 			}
 		}
 
@@ -79,6 +89,8 @@ int main()
 			snake.removeBack();
 
 			accumulatedTime -= MOVE_INTERVAL ;
+
+			dirChange = false;
 		}
 
 		// Render at the updated positions
