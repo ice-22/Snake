@@ -32,7 +32,7 @@ int main()
 	LinkedList snake;
 	for (std::size_t i = INITITAL_LENGTH; i > 0; i--)
 	{
-		snake.addFront(currentPosX - (40 * i), currentPosY);
+		snake.addFront(currentPosX - (CELL_SIZE * (i - 1)), currentPosY);
 	}
 
 	bool dirChange = false; // Variable to prevent 180 degree turn when pressing two keys at the same time
