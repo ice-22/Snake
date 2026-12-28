@@ -20,7 +20,8 @@ constexpr std::size_t INITIAL_LENGTH = 3; // Initial length of the snake
 
 void initializeSnake(LinkedList& snake);
 void handleInput(int& directionX, int& directionY, bool& dirChange);
-void moveSnake(LinkedList& snake, float& accumulatedTime, int directionX, int directionY, bool& dirChange);
+void moveSnake(LinkedList& snake, float& accumulatedTime, int directionX, int directionY, bool& dirChange, bool& gameOver);
+bool wallCollision(LinkedList& snake, int directionX, int directionY);
 void drawSnake(const LinkedList& snake);
 
 int main()
@@ -41,14 +42,19 @@ int main()
 
 	bool dirChange = false; // Variable to prevent 180 degree turn when pressing two keys at the same time
 
+	bool gameOver = false;
+
 	// Game Loop
 	while (!WindowShouldClose())
-	{	
-		// Handle key inputs and updates the direction
-		handleInput(directionX, directionY, dirChange);
+	{
+		if (gameOver == false)
+		{
+			// Handle key inputs and updates the direction
+			handleInput(directionX, directionY, dirChange);
 
-		// Moves the snakes coordinates
-		moveSnake(snake, accumulatedTime, directionX, directionY, dirChange);
+			// Moves the snakes coordinates
+			moveSnake(snake, accumulatedTime, directionX, directionY, dirChange, gameOver);
+		}
 
 		// Render at the updated positions
 		BeginDrawing();
@@ -117,12 +123,14 @@ void handleInput(int& directionX, int& directionY, bool& dirChange)
 	}
 }
 
-void moveSnake(LinkedList& snake, float& accumulatedTime, int directionX, int directionY, bool& dirChange)
+void moveSnake(LinkedList& snake, float& accumulatedTime, int directionX, int directionY, bool& dirChange, bool& gameOver)
 {
 	Node* current = snake.getHead();
 	accumulatedTime += GetFrameTime();
 
-	if (accumulatedTime >= MOVE_INTERVAL)
+	gameOver = wallCollision(snake, directionX, directionY);
+
+	if (accumulatedTime >= MOVE_INTERVAL && gameOver == false)
 	{
 		snake.addFront((*current).getX() + (directionX * CELL_SIZE), (*current).getY() + (directionY * CELL_SIZE));
 		snake.removeBack();
@@ -131,6 +139,22 @@ void moveSnake(LinkedList& snake, float& accumulatedTime, int directionX, int di
 
 		dirChange = false;
 	}
+}
+
+bool wallCollision(LinkedList& snake, int directionX, int directionY)
+{
+	Node* current = snake.getHead();
+	int nextX, nextY;
+
+	nextX = (*current).getX() + (directionX * CELL_SIZE);
+	nextY = (*current).getY() + (directionY * CELL_SIZE);
+
+	if (nextX < 0 || nextY < 0 || nextX >= 800 || nextY >= 600)
+	{
+		return true;
+	}
+
+	return false;
 }
 
 void drawSnake(const LinkedList& snake)
