@@ -1,4 +1,5 @@
 ﻿#include "LinkedList.h"
+#include "Food.h"
 
 #include <raylib.h>
 
@@ -24,6 +25,8 @@ bool selfCollision(LinkedList& snake, int directionX, int directionY);
 bool wallCollision(LinkedList& snake, int directionX, int directionY);
 void moveSnake(LinkedList& snake, float& accumulatedTime, int directionX, int directionY, bool& dirChange, bool& gameOver);
 void drawSnake(const LinkedList& snake);
+void generateFood(LinkedList& snake, Food& food);
+void drawFood(const Food& food);
 
 int main()
 {
@@ -35,6 +38,9 @@ int main()
 	// Initial snake
 	LinkedList snake;
 	initializeSnake(snake);
+
+	Food food;
+	generateFood(snake, food);
 
 	// Sets the direction for continous snake movement
 	// (X,Y) = (1,0): Move right, (-1,0): Move left, (0,1): Move down, (0,-1): Move up
@@ -62,6 +68,7 @@ int main()
 		ClearBackground(BLACK);
 
 		drawSnake(snake);
+		drawFood(food);
 
 		EndDrawing();
 	}
@@ -187,4 +194,37 @@ void drawSnake(const LinkedList& snake)
 		DrawRectangle((*current).getX(), (*current).getY(), CELL_SIZE, CELL_SIZE, GREEN);
 		current = (*current).getNextPtr();
 	}
+}
+
+void generateFood(LinkedList& snake, Food& food)
+{
+	Node* current = snake.getHead();
+	bool isSame = false;
+	int column = 0, row = 0;
+
+	do
+	{
+		isSame = false;
+
+		column = GetRandomValue(0, SCREEN_WIDTH - 1) / CELL_SIZE;
+		row = GetRandomValue(0, SCREEN_HEIGHT - 1) / CELL_SIZE;
+
+		food.x = column * CELL_SIZE;
+		food.y = row * CELL_SIZE;
+
+		for (std::size_t i = 0; i < snake.getSize(); i++)
+		{
+			if (food.x == (*current).getX() && food.y == (*current).getY())
+			{
+				isSame = true;
+			}
+			current = (*current).getNextPtr();
+		}
+
+	} while (isSame == true);
+}
+
+void drawFood(const Food& food)
+{
+	DrawRectangle(food.x, food.y, CELL_SIZE, CELL_SIZE, RED);
 }
