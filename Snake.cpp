@@ -17,13 +17,13 @@ constexpr int START_Y = (ROWS / 2) * CELL_SIZE;
 
 constexpr float MOVE_INTERVAL = 0.2f; // Time intereval after which the Snake moves in a set direction
 
-constexpr std::size_t INITIAL_LENGTH = 10; // Initial length of the snake
+constexpr std::size_t INITIAL_LENGTH = 3; // Initial length of the snake
 
 void initializeSnake(LinkedList& snake);
 void handleInput(int& directionX, int& directionY, bool& dirChange);
 bool selfCollision(LinkedList& snake, int directionX, int directionY);
 bool wallCollision(LinkedList& snake, int directionX, int directionY);
-void moveSnake(LinkedList& snake, float& accumulatedTime, int directionX, int directionY, bool& dirChange, bool& gameOver);
+void moveSnake(LinkedList& snake, float& accumulatedTime, int directionX, int directionY, bool& dirChange, bool& gameOver, Food& food);
 void drawSnake(const LinkedList& snake);
 void generateFood(LinkedList& snake, Food& food);
 void drawFood(const Food& food);
@@ -60,7 +60,7 @@ int main()
 			handleInput(directionX, directionY, dirChange);
 
 			// Moves the snakes coordinates
-			moveSnake(snake, accumulatedTime, directionX, directionY, dirChange, gameOver);
+			moveSnake(snake, accumulatedTime, directionX, directionY, dirChange, gameOver, food);
 		}
 
 		// Render at the updated positions
@@ -166,18 +166,33 @@ bool wallCollision(LinkedList& snake, int directionX, int directionY)
 	return false;
 }
 
-void moveSnake(LinkedList& snake, float& accumulatedTime, int directionX, int directionY, bool& dirChange, bool& gameOver)
+void moveSnake(LinkedList& snake, float& accumulatedTime, int directionX, int directionY, bool& dirChange, bool& gameOver, Food& food)
 {
 	Node* current = snake.getHead();
 	accumulatedTime += GetFrameTime();
 
+	int nextX, nextY;
+	nextX = (*current).getX() + (directionX * CELL_SIZE);
+	nextY = (*current).getY() + (directionY * CELL_SIZE);
+
+	bool foodEaten;
+	foodEaten = (nextX == food.x && nextY == food.y);
+
 	if (accumulatedTime >= MOVE_INTERVAL)
 	{
 		gameOver = wallCollision(snake, directionX, directionY) || selfCollision(snake, directionX, directionY);
+
 		if (gameOver == false)
 		{
 			snake.addFront((*current).getX() + (directionX * CELL_SIZE), (*current).getY() + (directionY * CELL_SIZE));
-			snake.removeBack();
+			if (foodEaten == false)
+			{
+				snake.removeBack();
+			}
+			else
+			{
+				generateFood(snake, food);
+			}
 
 			accumulatedTime -= MOVE_INTERVAL;
 			dirChange = false;
@@ -198,16 +213,16 @@ void drawSnake(const LinkedList& snake)
 
 void generateFood(LinkedList& snake, Food& food)
 {
-	Node* current = snake.getHead();
 	bool isSame = false;
 	int column = 0, row = 0;
 
 	do
 	{
-		isSame = false;
+		Node* current = snake.getHead();
+		bool isSame = false;
 
-		column = GetRandomValue(0, SCREEN_WIDTH - 1) / CELL_SIZE;
-		row = GetRandomValue(0, SCREEN_HEIGHT - 1) / CELL_SIZE;
+		column = GetRandomValue(0, COLUMNS - 1);
+		row = GetRandomValue(0, ROWS - 1);
 
 		food.x = column * CELL_SIZE;
 		food.y = row * CELL_SIZE;
@@ -217,6 +232,7 @@ void generateFood(LinkedList& snake, Food& food)
 			if (food.x == (*current).getX() && food.y == (*current).getY())
 			{
 				isSame = true;
+				break;
 			}
 			current = (*current).getNextPtr();
 		}
