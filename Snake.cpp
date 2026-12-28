@@ -23,7 +23,7 @@ void initializeSnake(LinkedList& snake);
 void handleInput(int& directionX, int& directionY, bool& dirChange);
 bool selfCollision(LinkedList& snake, int directionX, int directionY);
 bool wallCollision(LinkedList& snake, int directionX, int directionY);
-void moveSnake(LinkedList& snake, float& accumulatedTime, int directionX, int directionY, bool& dirChange, bool& gameOver, Food& food);
+void moveSnake(LinkedList& snake, float& accumulatedTime, int directionX, int directionY, bool& dirChange, bool& gameOver, Food& food, bool gameWon);
 void drawSnake(const LinkedList& snake);
 void generateFood(LinkedList& snake, Food& food);
 void drawFood(const Food& food);
@@ -50,6 +50,7 @@ int main()
 	bool dirChange = false; // Variable to prevent 180 degree turn when pressing two keys at the same time
 
 	bool gameOver = false;
+	bool gameWon = false;
 
 	// Game Loop
 	while (!WindowShouldClose())
@@ -60,7 +61,7 @@ int main()
 			handleInput(directionX, directionY, dirChange);
 
 			// Moves the snakes coordinates
-			moveSnake(snake, accumulatedTime, directionX, directionY, dirChange, gameOver, food);
+			moveSnake(snake, accumulatedTime, directionX, directionY, dirChange, gameOver, food, gameWon);
 		}
 
 		// Render at the updated positions
@@ -166,7 +167,7 @@ bool wallCollision(LinkedList& snake, int directionX, int directionY)
 	return false;
 }
 
-void moveSnake(LinkedList& snake, float& accumulatedTime, int directionX, int directionY, bool& dirChange, bool& gameOver, Food& food)
+void moveSnake(LinkedList& snake, float& accumulatedTime, int directionX, int directionY, bool& dirChange, bool& gameOver, Food& food, bool gameWon)
 {
 	Node* current = snake.getHead();
 	accumulatedTime += GetFrameTime();
@@ -185,13 +186,22 @@ void moveSnake(LinkedList& snake, float& accumulatedTime, int directionX, int di
 		if (gameOver == false)
 		{
 			snake.addFront((*current).getX() + (directionX * CELL_SIZE), (*current).getY() + (directionY * CELL_SIZE));
+
 			if (foodEaten == false)
 			{
 				snake.removeBack();
 			}
 			else
 			{
-				generateFood(snake, food);
+				if (snake.getSize() == (COLUMNS * ROWS))
+				{
+					gameWon = true;
+				}
+				else
+				{
+					generateFood(snake, food);
+				}
+
 			}
 
 			accumulatedTime -= MOVE_INTERVAL;
