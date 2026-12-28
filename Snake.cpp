@@ -2,113 +2,59 @@
 
 #include <raylib.h>
 
-#include <iostream>
+constexpr int SCREEN_WIDTH = 800;
+constexpr int SCREEN_HEIGHT = 600;
 
-void initializeSnake();
+constexpr int CELL_SIZE = 40;
+
+constexpr int COLUMNS = SCREEN_WIDTH / CELL_SIZE;
+constexpr int ROWS = SCREEN_HEIGHT / CELL_SIZE;
+
+//Coordinates for top left corner
+constexpr int START_X = (COLUMNS / 2) * CELL_SIZE;
+constexpr int START_Y = (ROWS / 2) * CELL_SIZE;
+
+constexpr float MOVE_INTERVAL = 0.2f; // Time intereval after which the Snake moves in a set direction
+
+constexpr std::size_t INITIAL_LENGTH = 3; // Initial length of the snake
+
+void initializeSnake(LinkedList& snake);
+void handleInput(int& directionX, int& directionY, bool& dirChange);
+void moveSnake(LinkedList& snake, float& accumulatedTime, int directionX, int directionY, bool& dirChange);
+void drawSnake(const LinkedList& snake);
 
 int main()
 {
-	constexpr int SCREEN_WIDTH = 800;
-	constexpr int SCREEN_HEIGHT = 600;
-
-	constexpr int CELL_SIZE = 40;
-
-	constexpr int COLUMNS = SCREEN_WIDTH / CELL_SIZE;
-	constexpr int ROWS = SCREEN_HEIGHT / CELL_SIZE;
-
-	//Coordinates for top left corner
-	constexpr int START_X = (COLUMNS / 2) * CELL_SIZE;
-	constexpr int START_Y = (ROWS / 2) * CELL_SIZE;
-	
-
 	InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "Snake");
 	SetTargetFPS(60);
 	
-	constexpr float MOVE_INTERVAL = 0.2; // Time intereval after which the Snake moves in a set direction
-	float accumulatedTime = 0.0; // Counts how much time has elasped after the last snake movement
+	float accumulatedTime = 0.0f; // Counts how much time has elasped after the last snake movement
+
+	// Initial snake
+	LinkedList snake;
+	initializeSnake(snake);
 
 	// Sets the direction for continous snake movement
 	// (X,Y) = (1,0): Move right, (-1,0): Move left, (0,1): Move down, (0,-1): Move up
 	int directionX = 1;
 	int directionY = 0;
 
-	// Initial Snake
-	constexpr std::size_t INITITAL_LENGTH = 3; // Initial length of the snake
-	LinkedList snake;
-	for (std::size_t i = INITITAL_LENGTH; i > 0; i--)
-	{
-		snake.addFront(START_X - (CELL_SIZE * (i - 1)), START_Y);
-	}
-
 	bool dirChange = false; // Variable to prevent 180 degree turn when pressing two keys at the same time
 
+	// Game Loop
 	while (!WindowShouldClose())
 	{	
+		// Handle key inputs and updates the direction
+		handleInput(directionX, directionY, dirChange);
 
-		// Handle key inputs and update current position
-		if (IsKeyPressed(KEY_UP))
-		{
-			if (directionX != 0 && directionY != 1 && (dirChange == false))
-			{
-				directionX = 0;
-				directionY = -1;
-
-				dirChange = true;
-			}
-		}
-		else if (IsKeyPressed(KEY_DOWN))
-		{
-			if (directionX != 0 && directionY != -1 && (dirChange == false))
-			{
-				directionX = 0;
-				directionY = 1;
-
-				dirChange = true;
-			}
-		}
-		else if (IsKeyPressed(KEY_RIGHT))
-		{
-			if (directionX != -1 && directionY != 0 && (dirChange == false))
-			{
-				directionX = 1;
-				directionY = 0;
-
-				dirChange = true;
-			}
-		}
-		else if (IsKeyPressed(KEY_LEFT))
-		{
-			if (directionX != 1 && directionY != 0 && (dirChange == false))
-			{
-				directionX = -1;
-				directionY = 0;
-
-				dirChange = true;
-			}
-		}
-
-		Node* current = snake.getHead();
-		accumulatedTime += GetFrameTime();
-		if (accumulatedTime >= MOVE_INTERVAL)
-		{
-			snake.addFront((*current).getX() + (directionX * CELL_SIZE), (*current).getY() + (directionY * CELL_SIZE));
-			snake.removeBack();
-
-			accumulatedTime -= MOVE_INTERVAL ;
-
-			dirChange = false;
-		}
+		// Moves the snakes coordinates
+		moveSnake(snake, accumulatedTime, directionX, directionY, dirChange);
 
 		// Render at the updated positions
 		BeginDrawing();
 		ClearBackground(BLACK);
 
-		current = snake.getHead();
-		while (current != nullptr)
-		{
-			DrawRectangle((*current).getX(), (*current).getY(), CELL_SIZE, CELL_SIZE, GREEN);
-			current = (*current).getNextPtr();
-		}
+		drawSnake(snake);
 
 		EndDrawing();
 	}
@@ -116,4 +62,84 @@ int main()
 	CloseWindow();
 
 	return 0;
+}
+
+
+void initializeSnake(LinkedList& snake)
+{
+	for (std::size_t i = INITIAL_LENGTH; i > 0; i--)
+	{
+		snake.addFront(START_X - (CELL_SIZE * (i - 1)), START_Y);
+	}
+}
+
+void handleInput(int& directionX, int& directionY, bool& dirChange)
+{
+	if (IsKeyPressed(KEY_UP))
+	{
+		if (directionX != 0 && directionY != 1 && (dirChange == false))
+		{
+			directionX = 0;
+			directionY = -1;
+
+			dirChange = true;
+		}
+	}
+	else if (IsKeyPressed(KEY_DOWN))
+	{
+		if (directionX != 0 && directionY != -1 && (dirChange == false))
+		{
+			directionX = 0;
+			directionY = 1;
+
+			dirChange = true;
+		}
+	}
+	else if (IsKeyPressed(KEY_RIGHT))
+	{
+		if (directionX != -1 && directionY != 0 && (dirChange == false))
+		{
+			directionX = 1;
+			directionY = 0;
+
+			dirChange = true;
+		}
+	}
+	else if (IsKeyPressed(KEY_LEFT))
+	{
+		if (directionX != 1 && directionY != 0 && (dirChange == false))
+		{
+			directionX = -1;
+			directionY = 0;
+
+			dirChange = true;
+		}
+	}
+}
+
+void moveSnake(LinkedList& snake, float& accumulatedTime, int directionX, int directionY, bool& dirChange)
+{
+	Node* current = snake.getHead();
+	accumulatedTime += GetFrameTime();
+
+	if (accumulatedTime >= MOVE_INTERVAL)
+	{
+		snake.addFront((*current).getX() + (directionX * CELL_SIZE), (*current).getY() + (directionY * CELL_SIZE));
+		snake.removeBack();
+
+		accumulatedTime -= MOVE_INTERVAL;
+
+		dirChange = false;
+	}
+}
+
+void drawSnake(const LinkedList& snake)
+{
+	Node* current = snake.getHead();
+
+	while (current != nullptr)
+	{
+		DrawRectangle((*current).getX(), (*current).getY(), CELL_SIZE, CELL_SIZE, GREEN);
+		current = (*current).getNextPtr();
+	}
 }
