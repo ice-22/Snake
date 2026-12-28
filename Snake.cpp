@@ -4,20 +4,25 @@
 
 #include <iostream>
 
+void initializeSnake();
+
 int main()
 {
 	constexpr int SCREEN_WIDTH = 800;
 	constexpr int SCREEN_HEIGHT = 600;
 
-	constexpr int CELL_MIDDLE_POSITION_X = 800 / 2;
-	constexpr int CELL_MIDDLE_POSITION_Y = 600 / 2;
 	constexpr int CELL_SIZE = 40;
+
+	constexpr int COLUMNS = SCREEN_WIDTH / CELL_SIZE;
+	constexpr int ROWS = SCREEN_HEIGHT / CELL_SIZE;
+
+	//Coordinates for top left corner
+	constexpr int START_X = (COLUMNS / 2) * CELL_SIZE;
+	constexpr int START_Y = (ROWS / 2) * CELL_SIZE;
+	
 
 	InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "Snake");
 	SetTargetFPS(60);
-
-	int currentPosX = CELL_MIDDLE_POSITION_X;
-	int currentPosY = CELL_MIDDLE_POSITION_Y;
 	
 	constexpr float MOVE_INTERVAL = 0.2; // Time intereval after which the Snake moves in a set direction
 	float accumulatedTime = 0.0; // Counts how much time has elasped after the last snake movement
@@ -32,13 +37,14 @@ int main()
 	LinkedList snake;
 	for (std::size_t i = INITITAL_LENGTH; i > 0; i--)
 	{
-		snake.addFront(currentPosX - (CELL_SIZE * (i - 1)), currentPosY);
+		snake.addFront(START_X - (CELL_SIZE * (i - 1)), START_Y);
 	}
 
 	bool dirChange = false; // Variable to prevent 180 degree turn when pressing two keys at the same time
 
 	while (!WindowShouldClose())
 	{	
+
 		// Handle key inputs and update current position
 		if (IsKeyPressed(KEY_UP))
 		{
