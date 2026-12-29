@@ -23,10 +23,11 @@ void initializeSnake(LinkedList& snake);
 void handleInput(int& directionX, int& directionY, bool& dirChange);
 bool selfCollision(LinkedList& snake, int directionX, int directionY);
 bool wallCollision(LinkedList& snake, int directionX, int directionY);
-void moveSnake(LinkedList& snake, float& accumulatedTime, int directionX, int directionY, bool& dirChange, bool& gameOver, Food& food, bool gameWon);
+void moveSnake(LinkedList& snake, float& accumulatedTime, int directionX, int directionY, bool& dirChange, bool& gameOver, Food& food, bool& gameWon, int& score);
 void drawSnake(const LinkedList& snake);
 void generateFood(LinkedList& snake, Food& food);
 void drawFood(const Food& food);
+void drawScore(const int& score);
 
 int main()
 {
@@ -52,16 +53,18 @@ int main()
 	bool gameOver = false;
 	bool gameWon = false;
 
+	int score = 0;
+
 	// Game Loop
 	while (!WindowShouldClose())
 	{
-		if (gameOver == false)
+		if (gameOver == false && gameWon == false)
 		{
 			// Handle key inputs and updates the direction
 			handleInput(directionX, directionY, dirChange);
 
 			// Moves the snakes coordinates
-			moveSnake(snake, accumulatedTime, directionX, directionY, dirChange, gameOver, food, gameWon);
+			moveSnake(snake, accumulatedTime, directionX, directionY, dirChange, gameOver, food, gameWon, score);
 		}
 
 		// Render at the updated positions
@@ -69,7 +72,12 @@ int main()
 		ClearBackground(BLACK);
 
 		drawSnake(snake);
-		drawFood(food);
+		drawScore(score);
+
+		if (gameWon == false)
+		{
+			drawFood(food);
+		}
 
 		EndDrawing();
 	}
@@ -167,7 +175,7 @@ bool wallCollision(LinkedList& snake, int directionX, int directionY)
 	return false;
 }
 
-void moveSnake(LinkedList& snake, float& accumulatedTime, int directionX, int directionY, bool& dirChange, bool& gameOver, Food& food, bool gameWon)
+void moveSnake(LinkedList& snake, float& accumulatedTime, int directionX, int directionY, bool& dirChange, bool& gameOver, Food& food, bool& gameWon, int& score)
 {
 	Node* current = snake.getHead();
 	accumulatedTime += GetFrameTime();
@@ -193,6 +201,8 @@ void moveSnake(LinkedList& snake, float& accumulatedTime, int directionX, int di
 			}
 			else
 			{
+				score++;
+
 				if (snake.getSize() == (COLUMNS * ROWS))
 				{
 					gameWon = true;
@@ -229,7 +239,7 @@ void generateFood(LinkedList& snake, Food& food)
 	do
 	{
 		Node* current = snake.getHead();
-		bool isSame = false;
+		isSame = false;
 
 		column = GetRandomValue(0, COLUMNS - 1);
 		row = GetRandomValue(0, ROWS - 1);
@@ -253,4 +263,9 @@ void generateFood(LinkedList& snake, Food& food)
 void drawFood(const Food& food)
 {
 	DrawRectangle(food.x, food.y, CELL_SIZE, CELL_SIZE, RED);
+}
+
+void drawScore(const int& score)
+{
+	DrawText(TextFormat("Score: %d", score), 7, 7, 25, WHITE);
 }
