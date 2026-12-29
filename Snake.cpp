@@ -3,17 +3,20 @@
 
 #include <raylib.h>
 
-constexpr int SCREEN_WIDTH = 800;
-constexpr int SCREEN_HEIGHT = 600;
+constexpr int PLAY_AREA_WIDTH = 800;
+constexpr int PLAY_AREA_HEIGHT = 600;
+constexpr int HUD_HEIGHT = 40;
+constexpr int SCREEN_WIDTH = PLAY_AREA_WIDTH;
+constexpr int SCREEN_HEIGHT = PLAY_AREA_HEIGHT + HUD_HEIGHT;
 
 constexpr int CELL_SIZE = 40;
 
-constexpr int COLUMNS = SCREEN_WIDTH / CELL_SIZE;
-constexpr int ROWS = SCREEN_HEIGHT / CELL_SIZE;
+constexpr int COLUMNS = PLAY_AREA_WIDTH / CELL_SIZE;
+constexpr int ROWS = PLAY_AREA_HEIGHT / CELL_SIZE;
 
 //Coordinates for top left corner
 constexpr int START_X = (COLUMNS / 2) * CELL_SIZE;
-constexpr int START_Y = (ROWS / 2) * CELL_SIZE;
+constexpr int START_Y = ((ROWS / 2) * CELL_SIZE) + HUD_HEIGHT;
 
 constexpr float MOVE_INTERVAL = 0.2f; // Time intereval after which the Snake moves in a set direction
 
@@ -27,7 +30,7 @@ void moveSnake(LinkedList& snake, float& accumulatedTime, int directionX, int di
 void drawSnake(const LinkedList& snake);
 void generateFood(LinkedList& snake, Food& food);
 void drawFood(const Food& food);
-void drawScore(const int& score);
+void drawHUD(const int& score);
 
 int main()
 {
@@ -72,7 +75,7 @@ int main()
 		ClearBackground(BLACK);
 
 		drawSnake(snake);
-		drawScore(score);
+		drawHUD(score);
 
 		if (gameWon == false)
 		{
@@ -167,7 +170,7 @@ bool wallCollision(LinkedList& snake, int directionX, int directionY)
 	nextX = (*current).getX() + (directionX * CELL_SIZE);
 	nextY = (*current).getY() + (directionY * CELL_SIZE);
 
-	if (nextX < 0 || nextY < 0 || nextX >= SCREEN_WIDTH || nextY >= SCREEN_HEIGHT)
+	if (nextX < 0 || nextY < HUD_HEIGHT || nextX >= SCREEN_WIDTH || nextY >= SCREEN_HEIGHT)
 	{
 		return true;
 	}
@@ -245,7 +248,7 @@ void generateFood(LinkedList& snake, Food& food)
 		row = GetRandomValue(0, ROWS - 1);
 
 		food.x = column * CELL_SIZE;
-		food.y = row * CELL_SIZE;
+		food.y = (row * CELL_SIZE) + HUD_HEIGHT;
 
 		for (std::size_t i = 0; i < snake.getSize(); i++)
 		{
@@ -265,7 +268,10 @@ void drawFood(const Food& food)
 	DrawRectangle(food.x, food.y, CELL_SIZE, CELL_SIZE, RED);
 }
 
-void drawScore(const int& score)
+void drawHUD(const int& score)
 {
 	DrawText(TextFormat("Score: %d", score), 7, 7, 25, WHITE);
+
+	constexpr int boarderThick = 5;
+	DrawRectangle(0, HUD_HEIGHT - boarderThick, SCREEN_WIDTH, boarderThick, GRAY);
 }
