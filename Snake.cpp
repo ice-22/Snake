@@ -32,6 +32,8 @@ void generateFood(LinkedList& snake, Food& food);
 void drawFood(const Food& food);
 void drawHUD(const int& score);
 void drawGameOverScreen();
+void restartGame(LinkedList& snake, int& directionX, int& directionY, bool& dirChange, float& accumulatedTime, 
+	Food& food, int& score, bool& gameOver, bool& gameWon);
 
 int main()
 {
@@ -89,6 +91,11 @@ int main()
 		}
 
 		EndDrawing();
+
+		if (gameOver == true && IsKeyPressed(KEY_R))
+		{
+			restartGame(snake, directionX, directionY, dirChange, accumulatedTime, food, score, gameOver, gameWon);
+		}
 	}
 
 	CloseWindow();
@@ -312,4 +319,34 @@ void drawGameOverScreen()
 	textPosY2 = textPosY1 + TITLE_FONT_SIZE + TEXT_SPACING;
 
 	DrawText("PRESS R TO RESTART", textPosX2, textPosY2, RESTART_FONT_SIZE, WHITE);
+}
+
+void restartGame(LinkedList& snake, int& directionX, int& directionY, bool& dirChange, float& accumulatedTime,
+	Food& food, int& score, bool& gameOver, bool& gameWon)
+{
+	//Reset snake length and intial position
+	while (snake.getSize() != 0)
+	{
+		snake.removeBack();
+	}
+	initializeSnake(snake);
+
+	// Reset snake direction
+	directionX = 1;
+	directionY = 0;
+
+	dirChange = false;
+
+	// Reste accumulatedTime
+	accumulatedTime = 0.0f;
+
+	// Gnenerate new coordinates for food
+	generateFood(snake, food);
+
+	// Reset score
+	score = 0;
+
+	// reset gameOver and gameWon
+	gameOver = false;
+	gameWon = false;
 }
