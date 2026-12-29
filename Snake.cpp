@@ -31,6 +31,7 @@ void drawSnake(const LinkedList& snake);
 void generateFood(LinkedList& snake, Food& food);
 void drawFood(const Food& food);
 void drawHUD(const int& score);
+void drawGameOverScreen();
 
 int main()
 {
@@ -80,6 +81,11 @@ int main()
 		if (gameWon == false)
 		{
 			drawFood(food);
+		}
+		
+		if (gameOver == true)
+		{
+			drawGameOverScreen();
 		}
 
 		EndDrawing();
@@ -274,4 +280,36 @@ void drawHUD(const int& score)
 
 	constexpr int boarderThick = 5;
 	DrawRectangle(0, HUD_HEIGHT - boarderThick, SCREEN_WIDTH, boarderThick, GRAY);
+}
+
+void drawGameOverScreen()
+{	
+	//Grayed out background:
+	Color customColor = { 80, 80, 80 };
+	Color overlayColor = Fade(customColor, 0.5f);
+	DrawRectangle(0, HUD_HEIGHT, PLAY_AREA_WIDTH, PLAY_AREA_HEIGHT, overlayColor);
+
+	// Text Display:
+	int constexpr TITLE_FONT_SIZE = 50; // For text1: "GAME OVER"
+	int constexpr RESTART_FONT_SIZE = 30; // For text2: "PRESS R TO RESTART"
+	int constexpr TEXT_SPACING = 10; // For white spaces between text1 and text2
+
+	int textBlockHeight = TITLE_FONT_SIZE + RESTART_FONT_SIZE + TEXT_SPACING;
+
+	int textWidth1 = MeasureText("GAME OVER", TITLE_FONT_SIZE);
+	int textWidth2 = MeasureText("PRESS R TO RESTART", RESTART_FONT_SIZE);
+
+	// For text1
+	int textPosX1, textPosY1;
+	textPosX1 = (PLAY_AREA_WIDTH - textWidth1) / 2;
+	textPosY1 = ((PLAY_AREA_HEIGHT - textBlockHeight + HUD_HEIGHT) / 2);
+
+	DrawText("GAME OVER", textPosX1, textPosY1, TITLE_FONT_SIZE, WHITE);
+
+	// For text2
+	int textPosX2, textPosY2;
+	textPosX2 = (PLAY_AREA_WIDTH - textWidth2) / 2;
+	textPosY2 = textPosY1 + TITLE_FONT_SIZE + TEXT_SPACING;
+
+	DrawText("PRESS R TO RESTART", textPosX2, textPosY2, RESTART_FONT_SIZE, WHITE);
 }
