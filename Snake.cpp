@@ -22,17 +22,27 @@ constexpr float MOVE_INTERVAL = 0.2f; // Time intereval after which the Snake mo
 
 constexpr std::size_t INITIAL_LENGTH = 3; // Initial length of the snake
 
+enum class GameState
+{
+	Playing,
+	Paused,
+	Lost,
+	Won,
+	MainMenu
+};
+
 void initializeSnake(LinkedList& snake);
 void handleInput(int& directionX, int& directionY, bool& dirChange);
 bool selfCollision(LinkedList& snake, int directionX, int directionY);
 bool wallCollision(LinkedList& snake, int directionX, int directionY);
-void moveSnake(LinkedList& snake, float& accumulatedTime, int directionX, int directionY, bool& dirChange, bool& gameOver, Food& food, bool& gameWon, int& score);
+void moveSnake(LinkedList& snake, float& accumulatedTime, int directionX, int directionY, bool& dirChange, 
+	Food& food, int& score, GameState& state);
 void drawSnake(const LinkedList& snake);
 void generateFood(LinkedList& snake, Food& food);
 void drawFood(const Food& food);
 void drawHUD(const int& score);
 void restartGame(LinkedList& snake, int& directionX, int& directionY, bool& dirChange, float& accumulatedTime, 
-	Food& food, int& score, bool& gameOver, bool& gameWon);
+	Food& food, int& score, GameState& state);
 void drawEndScreen(const char* text);
 
 int main()
@@ -56,21 +66,20 @@ int main()
 
 	bool dirChange = false; // Variable to prevent 180 degree turn when pressing two keys at the same time
 
-	bool gameOver = false;
-	bool gameWon = false;
-
 	int score = 0;
+
+	GameState state = GameState::Playing;
 
 	// Game Loop
 	while (!WindowShouldClose())
 	{
-		if (gameOver == false && gameWon == false)
+		if (state == GameState::Playing)
 		{
 			// Handle key inputs and updates the direction
 			handleInput(directionX, directionY, dirChange);
 
 			// Moves the snakes coordinates
-			moveSnake(snake, accumulatedTime, directionX, directionY, dirChange, gameOver, food, gameWon, score);
+			moveSnake(snake, accumulatedTime, directionX, directionY, dirChange, food, score, state);
 		}
 
 		// Render at the updated positions
@@ -80,25 +89,25 @@ int main()
 		drawSnake(snake);
 		drawHUD(score);
 
-		if (gameWon == false)
+		if (state != GameState::Won)
 		{
 			drawFood(food);
 		}
-		else
+		
+		if (state == GameState::Won)
 		{
 			drawEndScreen("YOU WIN!");
 		}
-		
-		if (gameOver == true)
+		else if (state == GameState::Lost)
 		{
 			drawEndScreen("GAME OVER");
 		}
 
 		EndDrawing();
 
-		if ((gameOver == true || gameWon == true) && IsKeyPressed(KEY_R))
+		if ((state == GameState::Won || state == GameState::Lost) && IsKeyPressed(KEY_R))
 		{
-			restartGame(snake, directionX, directionY, dirChange, accumulatedTime, food, score, gameOver, gameWon);
+			restartGame(snake, directionX, directionY, dirChange, accumulatedTime, food, score, state);
 		}
 	}
 
@@ -195,7 +204,8 @@ bool wallCollision(LinkedList& snake, int directionX, int directionY)
 	return false;
 }
 
-void moveSnake(LinkedList& snake, float& accumulatedTime, int directionX, int directionY, bool& dirChange, bool& gameOver, Food& food, bool& gameWon, int& score)
+void moveSnake(LinkedList& snake, float& accumulatedTime, int directionX, int directionY, bool& dirChange, 
+	Food& food, int& score, GameState& state)
 {
 	Node* current = snake.getHead();
 	accumulatedTime += GetFrameTime();
@@ -209,9 +219,11 @@ void moveSnake(LinkedList& snake, float& accumulatedTime, int directionX, int di
 
 	if (accumulatedTime >= MOVE_INTERVAL)
 	{
-		gameOver = wallCollision(snake, directionX, directionY) || selfCollision(snake, directionX, directionY);
-
-		if (gameOver == false)
+		if (wallCollision(snake, directionX, directionY) || selfCollision(snake, directionX, directionY))
+		{
+			state = GameState::Lost;
+		}
+		else
 		{
 			snake.addFront((*current).getX() + (directionX * CELL_SIZE), (*current).getY() + (directionY * CELL_SIZE));
 
@@ -225,7 +237,7 @@ void moveSnake(LinkedList& snake, float& accumulatedTime, int directionX, int di
 
 				if (snake.getSize() == (COLUMNS * ROWS))
 				{
-					gameWon = true;
+					state = GameState::Won;
 				}
 				else
 				{
@@ -236,7 +248,7 @@ void moveSnake(LinkedList& snake, float& accumulatedTime, int directionX, int di
 
 			accumulatedTime -= MOVE_INTERVAL;
 			dirChange = false;
-		}	
+		}
 	}
 }
 
@@ -294,7 +306,7 @@ void drawHUD(const int& score)
 }
 
 void restartGame(LinkedList& snake, int& directionX, int& directionY, bool& dirChange, float& accumulatedTime,
-	Food& food, int& score, bool& gameOver, bool& gameWon)
+	Food& food, int& score, GameState& state)
 {
 	//Reset snake length and intial position
 	while (snake.getSize() != 0)
@@ -318,9 +330,8 @@ void restartGame(LinkedList& snake, int& directionX, int& directionY, bool& dirC
 	// Reset score
 	score = 0;
 
-	// reset gameOver and gameWon
-	gameOver = false;
-	gameWon = false;
+	// reset Game State
+	state = GameState::Playing;
 }
 
 void drawEndScreen(const char* text)
