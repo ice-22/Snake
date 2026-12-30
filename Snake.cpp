@@ -29,7 +29,8 @@ enum class GameState
 	Lost,
 	Won,
 	MainMenu,
-	Quit
+	Quit,
+	Restarting
 };
 
 void drawMainMenu(int selectedOption);
@@ -89,6 +90,12 @@ int main()
 		else if (state == GameState::Paused)
 		{
 			handlePauseMenuInput(selectedOption, state); // Handle the inputs in Main Menu
+			
+			/*if (state == GameState::Restarting)
+			{
+				restartGame(snake, directionX, directionY, dirChange, accumulatedTime, food, score, state);
+			}*/
+
 		}
 		else if (state == GameState::Playing)
 		{
@@ -100,6 +107,12 @@ int main()
 		}
 
 		handlePauseInput(selectedOption, state); // Handles State transition btween Playing and Paused
+
+		if (((state == GameState::Won || state == GameState::Lost) && IsKeyPressed(KEY_R)) 
+			|| state == GameState::Restarting)
+		{
+			restartGame(snake, directionX, directionY, dirChange, accumulatedTime, food, score, state);
+		}
 
 		// Render at the updated positions
 		BeginDrawing();
@@ -133,11 +146,6 @@ int main()
 			}
 		}
 		EndDrawing();
-
-		if ((state == GameState::Won || state == GameState::Lost) && IsKeyPressed(KEY_R))
-		{
-			restartGame(snake, directionX, directionY, dirChange, accumulatedTime, food, score, state);
-		}
 	}
 
 	CloseWindow();
@@ -223,7 +231,7 @@ void handleMainMenuInput(int& selectedOption, GameState& state)
 	{
 		if (selectedOption == 0)
 		{
-			state = GameState::Playing;
+			state = GameState::Restarting;
 		}
 		else if (selectedOption == 1)
 		{
@@ -351,8 +359,8 @@ void handlePauseMenuInput(int& selectedOption, GameState& state)
 	{
 		selectedOption = 0;
 	}
-
-	/*if (IsKeyPressed(KEY_ENTER))
+	
+	if (IsKeyPressed(KEY_ENTER))
 	{
 		if (selectedOption == 0)
 		{
@@ -360,9 +368,14 @@ void handlePauseMenuInput(int& selectedOption, GameState& state)
 		}
 		else if (selectedOption == 1)
 		{
-			state = GameState::Quit;
+			state = GameState::Restarting;
 		}
-	}*/
+		else if (selectedOption == 2)
+		{
+			state = GameState::MainMenu;
+			selectedOption = 0;
+		}
+	}
 }
 
 void initializeSnake(LinkedList& snake)
