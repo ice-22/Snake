@@ -109,10 +109,6 @@ int main()
 		{
 			drawMainMenu(selectedOption);
 		}
-		else if (state == GameState::Paused)
-		{
-			drawPauseMenu(selectedOption);
-		}
 		else
 		{
 			drawSnake(snake);
@@ -130,6 +126,10 @@ int main()
 			else if (state == GameState::Lost)
 			{
 				drawEndScreen("GAME OVER");
+			}
+			else if (state == GameState::Paused)
+			{
+				drawPauseMenu(selectedOption);
 			}
 		}
 		EndDrawing();
@@ -234,6 +234,11 @@ void handleMainMenuInput(int& selectedOption, GameState& state)
 
 void drawPauseMenu(int selectedOption)
 {
+	//Grayed out background:
+	Color customColor = { 80, 80, 80 };
+	Color overlayColor = Fade(customColor, 0.5f);
+	DrawRectangle(0, HUD_HEIGHT, PLAY_AREA_WIDTH, PLAY_AREA_HEIGHT, overlayColor);
+
 	// Text Display:
 	int constexpr TITLE_FONT_SIZE = 70; // For text1: "PAUSED"
 	int constexpr OPTIONS_FONT_SIZE = 35; // For text2: "PLAY", and text3: "RESTART", text4 "MAIN MENU"
