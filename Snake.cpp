@@ -31,6 +31,7 @@ enum class GameState
 	MainMenu
 };
 
+void drawMainMenu();
 void initializeSnake(LinkedList& snake);
 void handleInput(int& directionX, int& directionY, bool& dirChange);
 bool selfCollision(LinkedList& snake, int directionX, int directionY);
@@ -68,7 +69,7 @@ int main()
 
 	int score = 0;
 
-	GameState state = GameState::Playing;
+	GameState state = GameState::MainMenu;
 
 	// Game Loop
 	while (!WindowShouldClose())
@@ -86,23 +87,29 @@ int main()
 		BeginDrawing();
 		ClearBackground(BLACK);
 
-		drawSnake(snake);
-		drawHUD(score);
+		if (state == GameState::MainMenu)
+		{
+			drawMainMenu();
+		}
+		else
+		{
+			drawSnake(snake);
+			drawHUD(score);
 
-		if (state != GameState::Won)
-		{
-			drawFood(food);
-		}
-		
-		if (state == GameState::Won)
-		{
-			drawEndScreen("YOU WIN!");
-		}
-		else if (state == GameState::Lost)
-		{
-			drawEndScreen("GAME OVER");
-		}
+			if (state != GameState::Won)
+			{
+				drawFood(food);
+			}
 
+			if (state == GameState::Won)
+			{
+				drawEndScreen("YOU WIN!");
+			}
+			else if (state == GameState::Lost)
+			{
+				drawEndScreen("GAME OVER");
+			}
+		}
 		EndDrawing();
 
 		if ((state == GameState::Won || state == GameState::Lost) && IsKeyPressed(KEY_R))
@@ -116,6 +123,46 @@ int main()
 	return 0;
 }
 
+
+void drawMainMenu()
+{
+	////Grayed out background:
+	//Color customColor = { 80, 80, 80 };
+	//Color overlayColor = Fade(customColor, 0.5f);
+	//DrawRectangle(0, HUD_HEIGHT, PLAY_AREA_WIDTH, PLAY_AREA_HEIGHT, overlayColor);
+
+	// Text Display:
+	int constexpr TITLE_FONT_SIZE = 70; // For text1: "SNAKE"
+	int constexpr OPTIONS_FONT_SIZE = 35; // For text2: "PLAY", and text3: "QUIT"
+	int constexpr TEXT_SPACING = 10; // For white spaces between text1 and text2
+
+	int textBlockHeight = TITLE_FONT_SIZE + (2 * OPTIONS_FONT_SIZE) + (2 * TEXT_SPACING);
+
+	int textWidth1 = MeasureText("SNAKE", TITLE_FONT_SIZE);
+	int textWidth2 = MeasureText("PLAY", OPTIONS_FONT_SIZE);
+	int textWidth3 = MeasureText("QUIT", OPTIONS_FONT_SIZE);
+
+	// For text1
+	int textPosX1, textPosY1;
+	textPosX1 = (SCREEN_WIDTH - textWidth1) / 2;
+	textPosY1 = ((SCREEN_HEIGHT - textBlockHeight) / 2);
+
+	DrawText("SNAKE", textPosX1, textPosY1, TITLE_FONT_SIZE, GREEN);
+
+	// For text2
+	int textPosX2, textPosY2;
+	textPosX2 = (SCREEN_WIDTH - textWidth2) / 2;
+	textPosY2 = textPosY1 + TITLE_FONT_SIZE + TEXT_SPACING;
+
+	DrawText("PLAY", textPosX2, textPosY2, OPTIONS_FONT_SIZE, WHITE);
+
+	// For text3
+	int textPosX3, textPosY3;
+	textPosX3 = (SCREEN_WIDTH - textWidth3) / 2;
+	textPosY3 = textPosY2 + OPTIONS_FONT_SIZE + TEXT_SPACING;
+
+	DrawText("QUIT", textPosX3, textPosY3, OPTIONS_FONT_SIZE, WHITE);
+}
 
 void initializeSnake(LinkedList& snake)
 {
