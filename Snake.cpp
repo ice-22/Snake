@@ -71,7 +71,7 @@ int main()
 
 	GameState state = GameState::MainMenu;
 
-	int selectedOption = 0;
+	int selectedOption = 1;
 
 	// Game Loop
 	while (!WindowShouldClose())
@@ -167,20 +167,24 @@ void drawMainMenu(int& selectedOption)
 	borderPosY1 = textPosY2 - (TEXT_SPACING / 2);
 
 	borderPosX2 = textPosX3 - offset;
-	borderPosY2 = textPosX3 - (TEXT_SPACING / 2);
+	borderPosY2 = textPosY3 - (TEXT_SPACING / 2);
 
 	int borderWidth, borderHeight;
 
 	borderWidth = textWidth2 + (2 * offset);
 	borderHeight = textPosY3 - textPosY2;
 
+	Rectangle border;
+
 	if (selectedOption == 0)
 	{
-		DrawRectangleLines(borderPosX1, borderPosY1, borderWidth, borderHeight, GREEN);
+		border = { float(borderPosX1), float(borderPosY1), float(borderWidth), float(borderHeight) };
+		DrawRectangleLinesEx(border, 4.0f, GREEN);
 	}
 	else if ( selectedOption == 1)
 	{
-		DrawRectangleLines(borderPosX2, borderPosY2, borderWidth, borderHeight, GREEN);
+		border = { float(borderPosX2), float(borderPosY2), float(borderWidth), float(borderHeight) };
+		DrawRectangleLinesEx(border, 4.0f, GREEN);
 	}
 }
 
