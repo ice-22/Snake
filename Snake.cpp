@@ -33,7 +33,10 @@ enum class GameState
 };
 
 void drawMainMenu(int selectedOption);
-void handleMenuInput(int& selectedOption, GameState& state);
+void handleMainMenuInput(int& selectedOption, GameState& state);
+void drawPauseMenu(int selectedOption);
+void handlePauseInput(int& selectedOption, GameState& state);
+void handlePauseMenuInput(int& selectedOption, GameState& state);
 void initializeSnake(LinkedList& snake);
 void handleInput(int& directionX, int& directionY, bool& dirChange);
 bool selfCollision(LinkedList& snake, int directionX, int directionY);
@@ -52,6 +55,7 @@ int main()
 {
 	InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "Snake");
 	SetTargetFPS(60);
+	SetExitKey(KEY_NULL);
 	
 	float accumulatedTime = 0.0f; // Counts how much time has elasped after the last snake movement
 
@@ -78,7 +82,15 @@ int main()
 	// Game Loop
 	while (!WindowShouldClose() && state != GameState::Quit)
 	{
-		if (state == GameState::Playing)
+		if (state == GameState::MainMenu)
+		{
+			handleMainMenuInput(selectedOption, state); // Handle the inputs in Main Menu
+		}
+		else if (state == GameState::Paused)
+		{
+			handlePauseMenuInput(selectedOption, state); // Handle the inputs in Main Menu
+		}
+		else if (state == GameState::Playing)
 		{
 			// Handle key inputs and updates the direction
 			handleInput(directionX, directionY, dirChange);
@@ -87,7 +99,7 @@ int main()
 			moveSnake(snake, accumulatedTime, directionX, directionY, dirChange, food, score, state);
 		}
 
-		handleMenuInput(selectedOption, state); // Handle the inputs in Main Menu
+		handlePauseInput(selectedOption, state); // Handles State transition btween Playing and Paused
 
 		// Render at the updated positions
 		BeginDrawing();
@@ -96,6 +108,10 @@ int main()
 		if (state == GameState::MainMenu)
 		{
 			drawMainMenu(selectedOption);
+		}
+		else if (state == GameState::Paused)
+		{
+			drawPauseMenu(selectedOption);
 		}
 		else
 		{
@@ -192,7 +208,7 @@ void drawMainMenu(int selectedOption)
 	DrawRectangleLinesEx(border, BORDER_THICKNESS, GREEN);
 }
 
-void handleMenuInput(int& selectedOption, GameState& state)
+void handleMainMenuInput(int& selectedOption, GameState& state)
 {
 	if (selectedOption == 0 && (IsKeyPressed(KEY_UP) || IsKeyPressed(KEY_DOWN)))
 	{
@@ -214,6 +230,134 @@ void handleMenuInput(int& selectedOption, GameState& state)
 			state = GameState::Quit;
 		}
 	}
+}
+
+void drawPauseMenu(int selectedOption)
+{
+	// Text Display:
+	int constexpr TITLE_FONT_SIZE = 70; // For text1: "PAUSED"
+	int constexpr OPTIONS_FONT_SIZE = 35; // For text2: "PLAY", and text3: "RESTART", text4 "MAIN MENU"
+	int constexpr TEXT_SPACING = 10; // For white spaces between text1 and text2
+
+	int textBlockHeight = TITLE_FONT_SIZE + (3 * OPTIONS_FONT_SIZE) + (3 * TEXT_SPACING);
+
+	int textWidth1 = MeasureText("PAUSED", TITLE_FONT_SIZE);
+	int textWidth2 = MeasureText("RESUME", OPTIONS_FONT_SIZE);
+	int textWidth3 = MeasureText("RESTART", OPTIONS_FONT_SIZE);
+	int textWidth4 = MeasureText("MAIN MENU", OPTIONS_FONT_SIZE);
+
+	// For text1
+	int textPosX1, textPosY1;
+	textPosX1 = (SCREEN_WIDTH - textWidth1) / 2;
+	textPosY1 = ((SCREEN_HEIGHT - textBlockHeight) / 2);
+
+	DrawText("PAUSED", textPosX1, textPosY1, TITLE_FONT_SIZE, GREEN);
+
+	// For text2
+	int textPosX2, textPosY2;
+	textPosX2 = (SCREEN_WIDTH - textWidth2) / 2;
+	textPosY2 = textPosY1 + TITLE_FONT_SIZE + TEXT_SPACING;
+
+	DrawText("RESUME", textPosX2, textPosY2, OPTIONS_FONT_SIZE, WHITE);
+
+	// For text3
+	int textPosX3, textPosY3;
+	textPosX3 = (SCREEN_WIDTH - textWidth3) / 2;
+	textPosY3 = textPosY2 + OPTIONS_FONT_SIZE + TEXT_SPACING;
+
+	DrawText("RESTART", textPosX3, textPosY3, OPTIONS_FONT_SIZE, WHITE);
+
+	// For text4
+	int textPosX4, textPosY4;
+	textPosX4 = (SCREEN_WIDTH - textWidth4) / 2;
+	textPosY4 = textPosY3 + OPTIONS_FONT_SIZE + TEXT_SPACING;
+
+	DrawText("MAIN MENU", textPosX4, textPosY4, OPTIONS_FONT_SIZE, WHITE);
+
+	// Draw border for selected option
+	constexpr int OFFSET = 25;
+	constexpr float BORDER_THICKNESS = 4.0f;
+
+	int borderWidth = textWidth4 + (2 * OFFSET);
+	int borderHeight = textPosY3 - textPosY2;
+
+	int borderPosX = (SCREEN_WIDTH - borderWidth) / 2;
+	int borderPosY1 = textPosY2 - (TEXT_SPACING / 2);
+	int borderPosY2 = textPosY3 - (TEXT_SPACING / 2);
+	int borderPosY3 = textPosY4 - (TEXT_SPACING / 2);
+
+	// Initialize the border around RESUME
+	Rectangle border = {
+		float(borderPosX),
+		float(borderPosY1),
+		float(borderWidth),
+		float(borderHeight)
+	};
+
+	// Move the border to the selected option
+	if (selectedOption == 1)
+	{
+		border.y = float(borderPosY2);
+	}
+	else if (selectedOption == 2)
+	{
+		border.y = float(borderPosY3);
+	}
+
+	DrawRectangleLinesEx(border, BORDER_THICKNESS, GREEN);
+}
+
+void handlePauseInput(int& selectedOption, GameState& state)
+{
+	if (state == GameState::Playing && IsKeyPressed(KEY_ESCAPE))
+	{
+		state = GameState::Paused;
+		selectedOption = 0;
+	}
+	else if (state == GameState::Paused && IsKeyPressed(KEY_ESCAPE))
+	{
+		state = GameState::Playing;
+	}
+}
+
+void handlePauseMenuInput(int& selectedOption, GameState& state)
+{
+	if (selectedOption == 0 && IsKeyPressed(KEY_DOWN))
+	{
+		selectedOption = 1;
+	}
+	else if (selectedOption == 0 && IsKeyPressed(KEY_UP))
+	{
+		selectedOption = 2;
+	}
+	else if (selectedOption == 1 && IsKeyPressed(KEY_UP))
+	{
+		selectedOption = 0;
+	}
+	else if (selectedOption == 1 && IsKeyPressed(KEY_DOWN))
+	{
+		selectedOption = 2;
+	}
+	else if (selectedOption == 2 && IsKeyPressed(KEY_UP))
+	{
+		selectedOption = 1;
+	}
+	else if (selectedOption == 2 && IsKeyPressed(KEY_DOWN))
+	{
+		selectedOption = 0;
+	}
+
+	/*if (IsKeyPressed(KEY_ENTER))
+	{
+		if (selectedOption == 0)
+		{
+			state = GameState::Playing;
+		}
+		else if (selectedOption == 1)
+		{
+			state = GameState::Quit;
+		}
+	}*/
 }
 
 void initializeSnake(LinkedList& snake)
