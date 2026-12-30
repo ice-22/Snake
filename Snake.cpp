@@ -165,31 +165,31 @@ void drawMainMenu(int selectedOption)
 	DrawText("QUIT", textPosX3, textPosY3, OPTIONS_FONT_SIZE, WHITE);
 
 	// Draw border for selected option
-	int borderPosX1, borderPosY1, borderPosX2, borderPosY2;
-	int offset = 20;
-	borderPosX1 = textPosX2 - offset;
-	borderPosY1 = textPosY2 - (TEXT_SPACING / 2);
+	constexpr int OFFSET = 50;
+	constexpr float BORDER_THICKNESS = 4.0f;
 
-	borderPosX2 = textPosX3 - offset;
-	borderPosY2 = textPosY3 - (TEXT_SPACING / 2);
+	int borderWidth = textWidth2 + (2 * OFFSET);
+	int borderHeight = textPosY3 - textPosY2;
 
-	int borderWidth, borderHeight;
+	int borderPosX = (SCREEN_WIDTH - borderWidth) / 2;
+	int borderPosY1 = textPosY2 - (TEXT_SPACING / 2);
+	int borderPosY2 = textPosY3 - (TEXT_SPACING / 2);
 
-	borderWidth = textWidth2 + (2 * offset);
-	borderHeight = textPosY3 - textPosY2;
+	// Initialize the border around PLAY
+	Rectangle border = {
+		float(borderPosX),
+		float(borderPosY1),
+		float(borderWidth),
+		float(borderHeight)
+	};
 
-	Rectangle border;
-
-	if (selectedOption == 0)
+	// Move the border to QUIT if selected
+	if (selectedOption == 1)
 	{
-		border = { float(borderPosX1), float(borderPosY1), float(borderWidth), float(borderHeight) };
-		DrawRectangleLinesEx(border, 4.0f, GREEN);
+		border.y = float(borderPosY2);
 	}
-	else if ( selectedOption == 1)
-	{
-		border = { float(borderPosX2), float(borderPosY2), float(borderWidth), float(borderHeight) };
-		DrawRectangleLinesEx(border, 4.0f, GREEN);
-	}
+
+	DrawRectangleLinesEx(border, BORDER_THICKNESS, GREEN);
 }
 
 void handleMenuInput(int& selectedOption, GameState& state)
