@@ -609,7 +609,7 @@ void restartGame(LinkedList& snake, int& directionX, int& directionY, std::queue
 	directionX = 1;
 	directionY = 0;
 
-	for (std::size_t i = 0; i < inputQueue.size(); i++)
+	while (inputQueue.empty() == false)
 	{
 		inputQueue.pop();
 	}
