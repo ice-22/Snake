@@ -58,7 +58,7 @@ void moveSnake(LinkedList& snake, float& accumulatedTime, int& directionX, int& 
 void drawSnake(const LinkedList& snake);
 void generateFood(LinkedList& snake, Food& food);
 void drawFood(const Food& food);
-void drawHUD(const int& score, GameState state);
+void drawHUD(const int& score, const int& highScore, GameState state);
 void restartGame(LinkedList& snake, int& directionX, int& directionY, std::queue<Direction>& inputQueue, 
 	float& accumulatedTime, Food& food, int& score, GameState& state);
 void drawEndScreen(const char* text);
@@ -139,7 +139,7 @@ int main()
 		else
 		{
 			drawSnake(snake);
-			drawHUD(score, state);
+			drawHUD(score, highScore, state);
 
 			if (state != GameState::Won)
 			{
@@ -572,21 +572,25 @@ void drawFood(const Food& food)
 	DrawRectangle(food.x, food.y, CELL_SIZE, CELL_SIZE, RED);
 }
 
-void drawHUD(const int& score, GameState state)
+void drawHUD(const int& score, const int& highScore, GameState state)
 {
-	DrawText(TextFormat("Score: %d", score), 7, 7, 25, WHITE);
-
 	constexpr int boarderThick = 5;
 	DrawRectangle(0, HUD_HEIGHT - boarderThick, SCREEN_WIDTH, boarderThick, GRAY);
 
+	DrawText(TextFormat("High Score: %d", highScore), 7, 7, 25, WHITE);
+
+	int textWidth = MeasureText("Score: 000", 25);
+	int posX = (SCREEN_WIDTH - textWidth) / 2;
+	DrawText(TextFormat("Score: %d", score), posX, 7, 25, WHITE);
+
 	if (state == GameState::Playing)
 	{
-		int textWidth = MeasureText("ESC to Pause", 22);
+		textWidth = MeasureText("ESC to Pause", 22);
 		DrawText("ESC to Pause", (SCREEN_WIDTH - textWidth) - 7, 7, 22, WHITE);
 	}
 	else if(state == GameState::Paused)
 	{
-		int textWidth = MeasureText("ESC to Resume", 22);
+		textWidth = MeasureText("ESC to Resume", 22);
 		DrawText("ESC to Resume", (SCREEN_WIDTH - textWidth) - 7, 7, 22, WHITE);
 	}
 }
