@@ -31,7 +31,7 @@ enum class GameState
 	MainMenu
 };
 
-void drawMainMenu();
+void drawMainMenu(int& selectedOption);
 void initializeSnake(LinkedList& snake);
 void handleInput(int& directionX, int& directionY, bool& dirChange);
 bool selfCollision(LinkedList& snake, int directionX, int directionY);
@@ -71,6 +71,8 @@ int main()
 
 	GameState state = GameState::MainMenu;
 
+	int selectedOption = 0;
+
 	// Game Loop
 	while (!WindowShouldClose())
 	{
@@ -89,7 +91,7 @@ int main()
 
 		if (state == GameState::MainMenu)
 		{
-			drawMainMenu();
+			drawMainMenu(selectedOption);
 		}
 		else
 		{
@@ -124,13 +126,8 @@ int main()
 }
 
 
-void drawMainMenu()
+void drawMainMenu(int& selectedOption)
 {
-	////Grayed out background:
-	//Color customColor = { 80, 80, 80 };
-	//Color overlayColor = Fade(customColor, 0.5f);
-	//DrawRectangle(0, HUD_HEIGHT, PLAY_AREA_WIDTH, PLAY_AREA_HEIGHT, overlayColor);
-
 	// Text Display:
 	int constexpr TITLE_FONT_SIZE = 70; // For text1: "SNAKE"
 	int constexpr OPTIONS_FONT_SIZE = 35; // For text2: "PLAY", and text3: "QUIT"
@@ -162,6 +159,29 @@ void drawMainMenu()
 	textPosY3 = textPosY2 + OPTIONS_FONT_SIZE + TEXT_SPACING;
 
 	DrawText("QUIT", textPosX3, textPosY3, OPTIONS_FONT_SIZE, WHITE);
+
+	// Draw border for selected option
+	int borderPosX1, borderPosY1, borderPosX2, borderPosY2;
+	int offset = 20;
+	borderPosX1 = textPosX2 - offset;
+	borderPosY1 = textPosY2 - (TEXT_SPACING / 2);
+
+	borderPosX2 = textPosX3 - offset;
+	borderPosY2 = textPosX3 - (TEXT_SPACING / 2);
+
+	int borderWidth, borderHeight;
+
+	borderWidth = textWidth2 + (2 * offset);
+	borderHeight = textPosY3 - textPosY2;
+
+	if (selectedOption == 0)
+	{
+		DrawRectangleLines(borderPosX1, borderPosY1, borderWidth, borderHeight, GREEN);
+	}
+	else if ( selectedOption == 1)
+	{
+		DrawRectangleLines(borderPosX2, borderPosY2, borderWidth, borderHeight, GREEN);
+	}
 }
 
 void initializeSnake(LinkedList& snake)
