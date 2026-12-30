@@ -28,10 +28,12 @@ enum class GameState
 	Paused,
 	Lost,
 	Won,
-	MainMenu
+	MainMenu,
+	Quit
 };
 
-void drawMainMenu(int& selectedOption);
+void drawMainMenu(int selectedOption);
+void handleMenuInput(int& selectedOption, GameState& state);
 void initializeSnake(LinkedList& snake);
 void handleInput(int& directionX, int& directionY, bool& dirChange);
 bool selfCollision(LinkedList& snake, int directionX, int directionY);
@@ -71,10 +73,10 @@ int main()
 
 	GameState state = GameState::MainMenu;
 
-	int selectedOption = 1;
+	int selectedOption = 0;
 
 	// Game Loop
-	while (!WindowShouldClose())
+	while (!WindowShouldClose() && state != GameState::Quit)
 	{
 		if (state == GameState::Playing)
 		{
@@ -84,6 +86,8 @@ int main()
 			// Moves the snakes coordinates
 			moveSnake(snake, accumulatedTime, directionX, directionY, dirChange, food, score, state);
 		}
+
+		handleMenuInput(selectedOption, state); // Handle the inputs in Main Menu
 
 		// Render at the updated positions
 		BeginDrawing();
@@ -126,7 +130,7 @@ int main()
 }
 
 
-void drawMainMenu(int& selectedOption)
+void drawMainMenu(int selectedOption)
 {
 	// Text Display:
 	int constexpr TITLE_FONT_SIZE = 70; // For text1: "SNAKE"
@@ -185,6 +189,30 @@ void drawMainMenu(int& selectedOption)
 	{
 		border = { float(borderPosX2), float(borderPosY2), float(borderWidth), float(borderHeight) };
 		DrawRectangleLinesEx(border, 4.0f, GREEN);
+	}
+}
+
+void handleMenuInput(int& selectedOption, GameState& state)
+{
+	if (selectedOption == 0 && (IsKeyPressed(KEY_UP) || IsKeyPressed(KEY_DOWN)))
+	{
+		selectedOption = 1;
+	}
+	else if (selectedOption == 1 && (IsKeyPressed(KEY_UP) || IsKeyPressed(KEY_DOWN)))
+	{
+		selectedOption = 0;
+	}
+	
+	if (IsKeyPressed(KEY_ENTER))
+	{
+		if (selectedOption == 0)
+		{
+			state = GameState::Playing;
+		}
+		else if (selectedOption == 1)
+		{
+			state = GameState::Quit;
+		}
 	}
 }
 
