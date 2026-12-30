@@ -4,6 +4,7 @@
 #include <raylib.h>
 
 #include <queue>
+#include <fstream>
 
 constexpr int PLAY_AREA_WIDTH = 800;
 constexpr int PLAY_AREA_HEIGHT = 600;
@@ -53,7 +54,7 @@ void handleInput(int directionX, int directionY, std::queue<Direction>& inputQue
 bool selfCollision(LinkedList& snake, int directionX, int directionY);
 bool wallCollision(LinkedList& snake, int directionX, int directionY);
 void moveSnake(LinkedList& snake, float& accumulatedTime, int& directionX, int& directionY, std::queue<Direction>& inputQueue, 
-	Food& food, int& score, GameState& state);
+	Food& food, int& score, int& highScore, GameState& state);
 void drawSnake(const LinkedList& snake);
 void generateFood(LinkedList& snake, Food& food);
 void drawFood(const Food& food);
@@ -61,6 +62,8 @@ void drawHUD(const int& score, GameState state);
 void restartGame(LinkedList& snake, int& directionX, int& directionY, std::queue<Direction>& inputQueue, 
 	float& accumulatedTime, Food& food, int& score, GameState& state);
 void drawEndScreen(const char* text);
+int loadHighScore();
+void saveHighScore(int highScore);
 
 int main()
 {
@@ -83,6 +86,7 @@ int main()
 	int directionY = 0;
 
 	int score = 0;
+	int highScore = loadHighScore();
 
 	GameState state = GameState::MainMenu;
 
@@ -113,7 +117,7 @@ int main()
 			handleInput(directionX, directionY, inputQueue);
 
 			// Moves the snakes coordinates
-			moveSnake(snake, accumulatedTime, directionX, directionY, inputQueue, food, score, state);
+			moveSnake(snake, accumulatedTime, directionX, directionY, inputQueue, food, score, highScore, state);
 		}
 
 		handlePauseInput(selectedOption, state); // Handles State transition btween Playing and Paused
@@ -464,7 +468,7 @@ bool wallCollision(LinkedList& snake, int directionX, int directionY)
 }
 
 void moveSnake(LinkedList& snake, float& accumulatedTime, int& directionX, int& directionY, std::queue<Direction>& inputQueue,
-	Food& food, int& score, GameState& state)
+	Food& food, int& score, int& highScore, GameState& state)
 {
 	Node* current = snake.getHead();
 	accumulatedTime += GetFrameTime();
@@ -501,6 +505,11 @@ void moveSnake(LinkedList& snake, float& accumulatedTime, int& directionX, int& 
 			else
 			{
 				score++;
+				if (score > highScore)
+				{
+					highScore = score;
+					saveHighScore(highScore);
+				}
 
 				if (snake.getSize() == (COLUMNS * ROWS))
 				{
@@ -644,4 +653,26 @@ void drawEndScreen(const char* text)
 	textPosY2 = textPosY1 + TITLE_FONT_SIZE + TEXT_SPACING;
 
 	DrawText("PRESS R TO RESTART", textPosX2, textPosY2, RESTART_FONT_SIZE, WHITE);
+}
+
+void saveHighScore(int highScore)
+{
+	std::ofstream outFile("highscore.txt");
+
+	if (outFile.is_open() == true)
+	{
+		outFile << highScore;
+	}
+}
+
+int loadHighScore()
+{
+	std::ifstream inFile("highscore.txt");
+
+	int hisghscore = 0;
+	if ((inFile >> hisghscore) && (hisghscore >= 0))
+	{
+		return hisghscore;
+	}
+	return 0;
 }
