@@ -130,14 +130,14 @@ void moveSnake(GameData& game)
 	}
 }
 
-void generateFood(LinkedList& snake, Food& food)
+void generateFood(const LinkedList& snake, Food& food)
 {
 	bool isSame = false;
 	int column = 0, row = 0;
 
 	do
 	{
-		Node* current = snake.getHead();
+		const Node* current = snake.getHead();
 		isSame = false;
 
 		column = GetRandomValue(0, COLUMNS - 1);
