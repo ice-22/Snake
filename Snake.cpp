@@ -2,13 +2,9 @@
 #include "Game.h"
 #include "Renderer.h"
 #include "Menu.h"
-#include "LinkedList.h"
-#include "Food.h"
 #include "HighScore.h"
 
 #include <raylib.h>
-
-#include <queue>
 
 int main()
 {
