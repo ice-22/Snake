@@ -60,6 +60,7 @@ struct GameData
 };
 
 void drawMainMenu(int selectedOption);
+void navigateMenu(int& selectedOption, int optionCount);
 void handleMainMenuInput(int& selectedOption, GameState& state);
 void drawPauseMenu(int selectedOption);
 void handlePauseInput(int& selectedOption, GameState& state);
@@ -221,16 +222,35 @@ void drawMainMenu(int selectedOption)
 	DrawRectangleLinesEx(border, BORDER_THICKNESS, GREEN);
 }
 
+void navigateMenu(int& selectedOption, int optionCount)
+{
+	if (IsKeyPressed(KEY_DOWN))
+	{
+		if (selectedOption == optionCount - 1)
+		{
+			selectedOption = 0;
+		}
+		else
+		{
+			selectedOption++;
+		}
+	}
+	else if (IsKeyPressed(KEY_UP))
+	{
+		if (selectedOption == 0)
+		{
+			selectedOption = optionCount - 1;
+		}
+		else
+		{
+			selectedOption--;
+		}
+	}
+}
+
 void handleMainMenuInput(int& selectedOption, GameState& state)
 {
-	if (selectedOption == 0 && (IsKeyPressed(KEY_UP) || IsKeyPressed(KEY_DOWN)))
-	{
-		selectedOption = 1;
-	}
-	else if (selectedOption == 1 && (IsKeyPressed(KEY_UP) || IsKeyPressed(KEY_DOWN)))
-	{
-		selectedOption = 0;
-	}
+	navigateMenu(selectedOption, 2);
 	
 	if (IsKeyPressed(KEY_ENTER))
 	{
@@ -340,30 +360,7 @@ void handlePauseInput(int& selectedOption, GameState& state)
 
 void handlePauseMenuInput(int& selectedOption, GameState& state)
 {
-	if (selectedOption == 0 && IsKeyPressed(KEY_DOWN))
-	{
-		selectedOption = 1;
-	}
-	else if (selectedOption == 0 && IsKeyPressed(KEY_UP))
-	{
-		selectedOption = 2;
-	}
-	else if (selectedOption == 1 && IsKeyPressed(KEY_UP))
-	{
-		selectedOption = 0;
-	}
-	else if (selectedOption == 1 && IsKeyPressed(KEY_DOWN))
-	{
-		selectedOption = 2;
-	}
-	else if (selectedOption == 2 && IsKeyPressed(KEY_UP))
-	{
-		selectedOption = 1;
-	}
-	else if (selectedOption == 2 && IsKeyPressed(KEY_DOWN))
-	{
-		selectedOption = 0;
-	}
+	navigateMenu(selectedOption, 3);
 	
 	if (IsKeyPressed(KEY_ENTER))
 	{
