@@ -1,63 +1,12 @@
-﻿#include "LinkedList.h"
+﻿#include "Config.h"
+#include "Game.h"
+#include "LinkedList.h"
 #include "Food.h"
 
 #include <raylib.h>
 
 #include <queue>
 #include <fstream>
-
-constexpr int PLAY_AREA_WIDTH = 800;
-constexpr int PLAY_AREA_HEIGHT = 600;
-constexpr int HUD_HEIGHT = 40;
-constexpr int SCREEN_WIDTH = PLAY_AREA_WIDTH;
-constexpr int SCREEN_HEIGHT = PLAY_AREA_HEIGHT + HUD_HEIGHT;
-
-constexpr int CELL_SIZE = 40;
-
-constexpr int COLUMNS = PLAY_AREA_WIDTH / CELL_SIZE;
-constexpr int ROWS = PLAY_AREA_HEIGHT / CELL_SIZE;
-
-//Coordinates for top left corner
-constexpr int START_X = (COLUMNS / 2) * CELL_SIZE;
-constexpr int START_Y = ((ROWS / 2) * CELL_SIZE) + HUD_HEIGHT;
-
-constexpr float MOVE_INTERVAL = 0.2f; // Time intereval after which the Snake moves in a set direction
-
-constexpr std::size_t INITIAL_LENGTH = 3; // Initial length of the snake
-
-constexpr std::size_t MAX_INPUT_QUEUE_SIZE = 2;
-
-enum class GameState
-{
-	Playing,
-	Paused,
-	Lost,
-	Won,
-	MainMenu,
-	Quit,
-	Restarting
-};
-
-struct Direction
-{
-	// Sets the direction for continous snake movement
-	// (X,Y) = (1,0): Move right, (-1,0): Move left, (0,1): Move down, (0,-1): Move up
-	int x = 1;
-	int y = 0;
-};
-
-struct GameData
-{
-	LinkedList snake;
-	Food food;
-	Direction direction;
-	std::queue<Direction> inputQueue;
-	float accumulatedTime = 0.0f; // Counts how much time has elasped after the last snake movement
-	int score = 0;
-	int highScore = 0;
-	GameState state = GameState::MainMenu;
-	int selectedOption = 0;
-};
 
 void drawMenu(const char* title, const char* option[], int optionCount, int selectedOption, int offset);
 void drawMainMenu(int selectedOption);
