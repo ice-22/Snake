@@ -20,6 +20,7 @@ int main()
 	savePreviousPositions(game);
 
 	generateFood(game.snake, game.food);
+	game.previousFood = game.food;
 
 	// Game Loop
 	while (!WindowShouldClose() && game.state != GameState::Quit)
@@ -64,13 +65,20 @@ int main()
 		}
 		else
 		{
-			drawSnake(game);
-			drawHUD(game.score, game.highScore, game.state);
-
 			if (game.state != GameState::Won)
 			{
-				drawFood(game.food);
+				if (game.state == GameState::Lost || game.accumulatedTime >= MOVE_INTERVAL)
+				{
+					drawFood(game.food);
+				}
+				else
+				{
+					drawFood(game.previousFood);
+				}
 			}
+
+			drawSnake(game);
+			drawHUD(game.score, game.highScore, game.state);
 
 			if (game.state == GameState::Won)
 			{

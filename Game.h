@@ -43,6 +43,7 @@ struct GameData
 	GameState state = GameState::MainMenu;
 	int selectedOption = 0;
 	std::vector<Position> previousPositions;
+	Food previousFood;
 };
 
 

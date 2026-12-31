@@ -19,7 +19,7 @@ constexpr int ROWS = PLAY_AREA_HEIGHT / CELL_SIZE;
 constexpr int START_X = (COLUMNS / 2) * CELL_SIZE;
 constexpr int START_Y = ((ROWS / 2) * CELL_SIZE) + HUD_HEIGHT;
 
-constexpr float MOVE_INTERVAL = 0.9f; // Time interval after which the Snake moves in a set direction
+constexpr float MOVE_INTERVAL = 0.2f; // Time interval after which the Snake moves in a set direction
 
 constexpr std::size_t INITIAL_LENGTH = 3; // Initial length of the snake
 

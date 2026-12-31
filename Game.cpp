@@ -100,6 +100,7 @@ void moveSnake(GameData& game)
 		else
 		{
 			savePreviousPositions(game);
+			game.previousFood = game.food;
 
 			game.snake.addFront(nextX, nextY);
 
@@ -185,6 +186,7 @@ void restartGame(GameData& game)
 
 	// Generate new coordinates for food
 	generateFood(game.snake, game.food);
+	game.previousFood = game.food;
 
 	// Reset score
 	game.score = 0;
