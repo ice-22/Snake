@@ -40,8 +40,23 @@ enum class GameState
 
 struct Direction
 {
+	// Sets the direction for continous snake movement
+	// (X,Y) = (1,0): Move right, (-1,0): Move left, (0,1): Move down, (0,-1): Move up
 	int x = 1;
 	int y = 0;
+};
+
+struct GameData
+{
+	LinkedList snake;
+	Food food;
+	Direction direction;
+	std::queue<Direction> inputQueue;
+	float accumulatedTime = 0.0f; // Counts how much time has elasped after the last snake movement
+	int score = 0;
+	int highScore = 0;
+	GameState state = GameState::MainMenu;
+	int selectedOption = 0;
 };
 
 void drawMainMenu(int selectedOption);
@@ -50,17 +65,15 @@ void drawPauseMenu(int selectedOption);
 void handlePauseInput(int& selectedOption, GameState& state);
 void handlePauseMenuInput(int& selectedOption, GameState& state);
 void initializeSnake(LinkedList& snake);
-void handleInput(int directionX, int directionY, std::queue<Direction>& inputQueue);
-bool selfCollision(LinkedList& snake, int directionX, int directionY);
-bool wallCollision(LinkedList& snake, int directionX, int directionY);
-void moveSnake(LinkedList& snake, float& accumulatedTime, int& directionX, int& directionY, std::queue<Direction>& inputQueue, 
-	Food& food, int& score, int& highScore, GameState& state);
+void handleInput(const Direction& direction, std::queue<Direction>& inputQueue);
+bool selfCollision(const LinkedList& snake, int nextX, int nextY);
+bool wallCollision(int nextX, int nextY);
+void moveSnake(GameData& game);
 void drawSnake(const LinkedList& snake);
 void generateFood(LinkedList& snake, Food& food);
 void drawFood(const Food& food);
 void drawHUD(const int& score, const int& highScore, GameState state);
-void restartGame(LinkedList& snake, int& directionX, int& directionY, std::queue<Direction>& inputQueue, 
-	float& accumulatedTime, Food& food, int& score, GameState& state);
+void restartGame(GameData& game);
 void drawEndScreen(const char* text);
 int loadHighScore();
 void saveHighScore(int highScore);
@@ -70,93 +83,71 @@ int main()
 	InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "Snake");
 	SetTargetFPS(60);
 	SetExitKey(KEY_NULL);
-	
-	float accumulatedTime = 0.0f; // Counts how much time has elasped after the last snake movement
+
+	GameData game;
+	game.highScore = loadHighScore();
 
 	// Initial snake
-	LinkedList snake;
-	initializeSnake(snake);
+	initializeSnake(game.snake);
 
-	Food food;
-	generateFood(snake, food);
-
-	// Sets the direction for continous snake movement
-	// (X,Y) = (1,0): Move right, (-1,0): Move left, (0,1): Move down, (0,-1): Move up
-	int directionX = 1;
-	int directionY = 0;
-
-	int score = 0;
-	int highScore = loadHighScore();
-
-	GameState state = GameState::MainMenu;
-
-	int selectedOption = 0;
-
-	std::queue<Direction> inputQueue;
+	generateFood(game.snake, game.food);
 
 	// Game Loop
-	while (!WindowShouldClose() && state != GameState::Quit)
+	while (!WindowShouldClose() && game.state != GameState::Quit)
 	{
-		if (state == GameState::MainMenu)
+		if (game.state == GameState::MainMenu)
 		{
-			handleMainMenuInput(selectedOption, state); // Handle the inputs in Main Menu
+			handleMainMenuInput(game.selectedOption, game.state); // Handle the inputs in Main Menu
 		}
-		else if (state == GameState::Paused)
+		else if (game.state == GameState::Paused)
 		{
-			handlePauseMenuInput(selectedOption, state); // Handle the inputs in Main Menu
-			
-			/*if (state == GameState::Restarting)
-			{
-				restartGame(snake, directionX, directionY, dirChange, accumulatedTime, food, score, state);
-			}*/
-
+			handlePauseMenuInput(game.selectedOption, game.state); // Handle the inputs in Main Menu
 		}
-		else if (state == GameState::Playing)
+		else if (game.state == GameState::Playing)
 		{
 			// Handle key inputs and updates the direction
-			handleInput(directionX, directionY, inputQueue);
+			handleInput(game.direction, game.inputQueue);
 
 			// Moves the snakes coordinates
-			moveSnake(snake, accumulatedTime, directionX, directionY, inputQueue, food, score, highScore, state);
+			moveSnake(game);
 		}
 
-		handlePauseInput(selectedOption, state); // Handles State transition btween Playing and Paused
+		handlePauseInput(game.selectedOption, game.state); // Handles State transition btween Playing and Paused
 
-		if (((state == GameState::Won || state == GameState::Lost) && IsKeyPressed(KEY_R)) 
-			|| state == GameState::Restarting)
+		if (((game.state == GameState::Won || game.state == GameState::Lost) && IsKeyPressed(KEY_R))
+			|| game.state == GameState::Restarting)
 		{
-			restartGame(snake, directionX, directionY, inputQueue, accumulatedTime, food, score, state);
+			restartGame(game);
 		}
-
 		// Render at the updated positions
 		BeginDrawing();
 		ClearBackground(BLACK);
 
-		if (state == GameState::MainMenu)
+		if (game.state == GameState::MainMenu)
 		{
-			drawMainMenu(selectedOption);
+			drawMainMenu(game.selectedOption);
 		}
 		else
 		{
-			drawSnake(snake);
-			drawHUD(score, highScore, state);
+			drawSnake(game.snake);
+			drawHUD(game.score, game.highScore, game.state);
 
-			if (state != GameState::Won)
+			if (game.state != GameState::Won)
 			{
-				drawFood(food);
+				drawFood(game.food);
 			}
 
-			if (state == GameState::Won)
+			if (game.state == GameState::Won)
 			{
 				drawEndScreen("YOU WIN!");
 			}
-			else if (state == GameState::Lost)
+			else if (game.state == GameState::Lost)
 			{
 				drawEndScreen("GAME OVER");
 			}
-			else if (state == GameState::Paused)
+			else if (game.state == GameState::Paused)
 			{
-				drawPauseMenu(selectedOption);
+				drawPauseMenu(game.selectedOption);
 			}
 		}
 		EndDrawing();
@@ -400,14 +391,14 @@ void initializeSnake(LinkedList& snake)
 	}
 }
 
-void handleInput(int directionX, int directionY, std::queue<Direction>& inputQueue)
+void handleInput(const Direction& direction, std::queue<Direction>& inputQueue)
 {
 	if (inputQueue.size() >= MAX_INPUT_QUEUE_SIZE)
 	{
 		return;
 	}
 
-	Direction lastDirection = { directionX, directionY };
+	Direction lastDirection = direction;
 
 	if (inputQueue.empty() == false)
 	{
@@ -432,13 +423,9 @@ void handleInput(int directionX, int directionY, std::queue<Direction>& inputQue
 	}
 }
 
-bool selfCollision(LinkedList& snake, int directionX, int directionY)
+bool selfCollision(const LinkedList& snake, int nextX, int nextY)
 {
 	Node* current = snake.getHead();
-	int nextX, nextY;
-
-	nextX = (*current).getX() + (directionX * CELL_SIZE);
-	nextY = (*current).getY() + (directionY * CELL_SIZE);
 
 	for (std::size_t i = 0; i < snake.getSize() - 1; i++)
 	{
@@ -451,14 +438,8 @@ bool selfCollision(LinkedList& snake, int directionX, int directionY)
 	return false;
 }
 
-bool wallCollision(LinkedList& snake, int directionX, int directionY)
+bool wallCollision(int nextX, int nextY)
 {
-	Node* current = snake.getHead();
-	int nextX, nextY;
-
-	nextX = (*current).getX() + (directionX * CELL_SIZE);
-	nextY = (*current).getY() + (directionY * CELL_SIZE);
-
 	if (nextX < 0 || nextY < HUD_HEIGHT || nextX >= SCREEN_WIDTH || nextY >= SCREEN_HEIGHT)
 	{
 		return true;
@@ -467,62 +448,62 @@ bool wallCollision(LinkedList& snake, int directionX, int directionY)
 	return false;
 }
 
-void moveSnake(LinkedList& snake, float& accumulatedTime, int& directionX, int& directionY, std::queue<Direction>& inputQueue,
-	Food& food, int& score, int& highScore, GameState& state)
+void moveSnake(GameData& game)
 {
-	Node* current = snake.getHead();
-	accumulatedTime += GetFrameTime();
+	Node* current = game.snake.getHead();
+	game.accumulatedTime += GetFrameTime();
 
-	if (accumulatedTime >= MOVE_INTERVAL)
+	if (game.accumulatedTime >= MOVE_INTERVAL)
 	{
-		if (inputQueue.empty() == false)
+		if (game.inputQueue.empty() == false)
 		{
-			directionX = inputQueue.front().x;
-			directionY = inputQueue.front().y;
+			game.direction.x = game.inputQueue.front().x;
+			game.direction.y = game.inputQueue.front().y;
 
-			inputQueue.pop();
+			game.inputQueue.pop();
 		}
 
 		int nextX, nextY;
-		nextX = (*current).getX() + (directionX * CELL_SIZE);
-		nextY = (*current).getY() + (directionY * CELL_SIZE);
+		nextX = (*current).getX() + (game.direction.x * CELL_SIZE);
+		nextY = (*current).getY() + (game.direction.y * CELL_SIZE);
 
 		bool foodEaten;
-		foodEaten = (nextX == food.x && nextY == food.y);
+		foodEaten = (nextX == game.food.x && nextY == game.food.y);
 
-		if (wallCollision(snake, directionX, directionY) || selfCollision(snake, directionX, directionY))
+		if (wallCollision(nextX, nextY) 
+			|| selfCollision(game.snake, nextX, nextY))
 		{
-			state = GameState::Lost;
+			game.state = GameState::Lost;
 		}
 		else
 		{
-			snake.addFront((*current).getX() + (directionX * CELL_SIZE), (*current).getY() + (directionY * CELL_SIZE));
+			game.snake.addFront(nextX, nextY);
 
 			if (foodEaten == false)
 			{
-				snake.removeBack();
+				game.snake.removeBack();
 			}
 			else
 			{
-				score++;
-				if (score > highScore)
+				game.score++;
+				if (game.score > game.highScore)
 				{
-					highScore = score;
-					saveHighScore(highScore);
+					game.highScore = game.score;
+					saveHighScore(game.highScore);
 				}
 
-				if (snake.getSize() == (COLUMNS * ROWS))
+				if (game.snake.getSize() == (COLUMNS * ROWS))
 				{
-					state = GameState::Won;
+					game.state = GameState::Won;
 				}
 				else
 				{
-					generateFood(snake, food);
+					generateFood(game.snake, game.food);
 				}
 
 			}
 
-			accumulatedTime -= MOVE_INTERVAL;
+			game.accumulatedTime -= MOVE_INTERVAL;
 		}
 	}
 }
@@ -595,36 +576,35 @@ void drawHUD(const int& score, const int& highScore, GameState state)
 	}
 }
 
-void restartGame(LinkedList& snake, int& directionX, int& directionY, std::queue<Direction>& inputQueue,
-	float& accumulatedTime, Food& food, int& score, GameState& state)
+void restartGame(GameData& game)
 {
 	//Reset snake length and intial position
-	while (snake.getSize() != 0)
+	while (game.snake.getSize() != 0)
 	{
-		snake.removeBack();
+		game.snake.removeBack();
 	}
-	initializeSnake(snake);
+	initializeSnake(game.snake);
 
 	// Reset snake direction
-	directionX = 1;
-	directionY = 0;
+	game.direction.x = 1;
+	game.direction.y = 0;
 
-	while (inputQueue.empty() == false)
+	while (game.inputQueue.empty() == false)
 	{
-		inputQueue.pop();
+		game.inputQueue.pop();
 	}
 
 	// Reste accumulatedTime
-	accumulatedTime = 0.0f;
+	game.accumulatedTime = 0.0f;
 
 	// Gnenerate new coordinates for food
-	generateFood(snake, food);
+	generateFood(game.snake, game.food);
 
 	// Reset score
-	score = 0;
+	game.score = 0;
 
 	// reset Game State
-	state = GameState::Playing;
+	game.state = GameState::Playing;
 }
 
 void drawEndScreen(const char* text)
