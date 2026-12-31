@@ -25,7 +25,7 @@ set(BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
 FetchContent_MakeAvailable(raylib)
 
 # Create executable
-add_executable(Snake "main.cpp"  "LinkedList.h" "LinkedList.cpp" "Food.h" "Game.h" "HighScore.h" "HighScore.cpp" "Game.cpp" "Renderer.h" "Renderer.cpp" "Menu.h" "Menu.cpp")
+add_executable(Snake "main.cpp"  "Config.h" "LinkedList.h" "LinkedList.cpp" "Food.h" "Game.h" "HighScore.h" "HighScore.cpp" "Game.cpp" "Renderer.h" "Renderer.cpp" "Menu.h" "Menu.cpp")
 
 # Link raylib
 target_link_libraries(Snake PRIVATE raylib)
