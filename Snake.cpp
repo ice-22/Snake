@@ -2,11 +2,11 @@
 #include "Game.h"
 #include "LinkedList.h"
 #include "Food.h"
+#include "HighScore.h"
 
 #include <raylib.h>
 
 #include <queue>
-#include <fstream>
 
 void drawMenu(const char* title, const char* option[], int optionCount, int selectedOption, int offset);
 void drawMainMenu(int selectedOption);
@@ -27,8 +27,6 @@ void drawFood(const Food& food);
 void drawHUD(const int& score, const int& highScore, GameState state);
 void restartGame(GameData& game);
 void drawEndScreen(const char* text);
-int loadHighScore();
-void saveHighScore(int highScore);
 
 int main()
 {
@@ -522,26 +520,4 @@ void drawEndScreen(const char* text)
 	textPosY2 = textPosY1 + TITLE_FONT_SIZE + TEXT_SPACING;
 
 	DrawText("PRESS R TO RESTART", textPosX2, textPosY2, RESTART_FONT_SIZE, WHITE);
-}
-
-void saveHighScore(int highScore)
-{
-	std::ofstream outFile("highscore.txt");
-
-	if (outFile.is_open() == true)
-	{
-		outFile << highScore;
-	}
-}
-
-int loadHighScore()
-{
-	std::ifstream inFile("highscore.txt");
-
-	int hisghscore = 0;
-	if ((inFile >> hisghscore) && (hisghscore >= 0))
-	{
-		return hisghscore;
-	}
-	return 0;
 }
