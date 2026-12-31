@@ -20,7 +20,7 @@ public:
 private:
 	int x, y; // stores x and y coordinates
 	Node* next; // pointer to the next node
-	Node* prev; // pointer ot the previous node
+	Node* prev; // pointer to the previous node
 };
 
 class LinkedList
@@ -34,7 +34,7 @@ public:
 	std::size_t getSize() const;
 
 	void addFront(int newX, int newY); // adds a node in the front of the snake
-	void removeBack(); // removes the tail of the Linkedlist
+	void removeBack(); // removes the tail of the linked list
 
 	bool isEmpty() const; // checks if the list is empty or not 
 	void printList() const; // prints list from head to tail

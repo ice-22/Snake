@@ -2,7 +2,7 @@
 
 #include "Game.h"
 
-void drawMenu(const char* title, const char* option[], int optionCount, int selectedOption, int offset);
+void drawMenu(const char* title, const char* options[], int optionCount, int selectedOption, int offset);
 void drawMainMenu(int selectedOption);
 void drawPauseMenu(int selectedOption);
 void drawOverlay();

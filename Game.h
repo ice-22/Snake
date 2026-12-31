@@ -18,7 +18,7 @@ enum class GameState
 
 struct Direction
 {
-	// Sets the direction for continous snake movement
+	// Sets the direction for continuous snake movement
 	// (X,Y) = (1,0): Move right, (-1,0): Move left, (0,1): Move down, (0,-1): Move up
 	int x = 1;
 	int y = 0;
@@ -30,7 +30,7 @@ struct GameData
 	Food food;
 	Direction direction;
 	std::queue<Direction> inputQueue;
-	float accumulatedTime = 0.0f; // Counts how much time has elasped after the last snake movement
+	float accumulatedTime = 0.0f; // Counts how much time has elapsed after the last snake movement
 	int score = 0;
 	int highScore = 0;
 	GameState state = GameState::MainMenu;

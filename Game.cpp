@@ -161,7 +161,7 @@ void generateFood(const LinkedList& snake, Food& food)
 
 void restartGame(GameData& game)
 {
-	//Reset snake length and intial position
+	//Reset snake length and initial position
 	while (game.snake.getSize() != 0)
 	{
 		game.snake.removeBack();
@@ -177,10 +177,10 @@ void restartGame(GameData& game)
 		game.inputQueue.pop();
 	}
 
-	// Reste accumulatedTime
+	// Reset accumulatedTime
 	game.accumulatedTime = 0.0f;
 
-	// Gnenerate new coordinates for food
+	// Generate new coordinates for food
 	generateFood(game.snake, game.food);
 
 	// Reset score

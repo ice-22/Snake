@@ -17,10 +17,10 @@ int loadHighScore()
 {
 	std::ifstream inFile("highscore.txt");
 
-	int hisghscore = 0;
-	if ((inFile >> hisghscore) && (hisghscore >= 0))
+	int highScore = 0;
+	if ((inFile >> highScore) && (highScore >= 0))
 	{
-		return hisghscore;
+		return highScore;
 	}
 	return 0;
 }

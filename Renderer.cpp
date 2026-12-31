@@ -4,7 +4,7 @@
 #include <raylib.h>
 
 
-void drawMenu(const char* title, const char* option[], int optionCount, int selectedOption, int offset)
+void drawMenu(const char* title, const char* options[], int optionCount, int selectedOption, int offset)
 {
 	// Text Display:
 	int constexpr TITLE_FONT_SIZE = 70;
@@ -30,10 +30,10 @@ void drawMenu(const char* title, const char* option[], int optionCount, int sele
 
 	for (int i = 0; i < optionCount; i++)
 	{
-		int optionWidth = MeasureText(option[i], OPTIONS_FONT_SIZE);
+		int optionWidth = MeasureText(options[i], OPTIONS_FONT_SIZE);
 		int optionPosX = (SCREEN_WIDTH - optionWidth) / 2;
 
-		DrawText(option[i], optionPosX, optionPosY, OPTIONS_FONT_SIZE, WHITE);
+		DrawText(options[i], optionPosX, optionPosY, OPTIONS_FONT_SIZE, WHITE);
 
 		optionPosY = optionPosY + OPTIONS_FONT_SIZE + TEXT_SPACING;
 
@@ -103,8 +103,8 @@ void drawFood(const Food& food)
 
 void drawHUD(int score, int highScore, GameState state)
 {
-	constexpr int boarderThick = 5;
-	DrawRectangle(0, HUD_HEIGHT - boarderThick, SCREEN_WIDTH, boarderThick, GRAY);
+	constexpr int borderThickness = 5;
+	DrawRectangle(0, HUD_HEIGHT - borderThickness, SCREEN_WIDTH, borderThickness, GRAY);
 
 	DrawText(TextFormat("High Score: %d", highScore), 7, 7, 25, WHITE);
 

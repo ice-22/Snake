@@ -23,7 +23,7 @@ int main()
 	// Game Loop
 	while (!WindowShouldClose() && game.state != GameState::Quit)
 	{
-		handlePauseInput(game.selectedOption, game.state); // Handles State transition btween Playing and Paused
+		handlePauseInput(game.selectedOption, game.state); // Handles State transition between Playing and Paused
 
 		if (game.state == GameState::MainMenu)
 		{
@@ -38,7 +38,7 @@ int main()
 			// Handle key inputs and updates the direction
 			handleInput(game.direction, game.inputQueue);
 
-			// Moves the snakes coordinates
+			// Moves the snake's coordinates
 			moveSnake(game);
 		}
 
