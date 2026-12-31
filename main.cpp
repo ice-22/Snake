@@ -17,6 +17,7 @@ int main()
 
 	// Initial snake
 	initializeSnake(game.snake);
+	savePreviousPositions(game);
 
 	generateFood(game.snake, game.food);
 

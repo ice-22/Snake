@@ -4,6 +4,7 @@
 #include "Food.h"
 
 #include <queue>
+#include <vector>
 
 enum class GameState
 {
@@ -24,6 +25,12 @@ struct Direction
 	int y = 0;
 };
 
+struct Position
+{
+	int x;
+	int y;
+};
+
 struct GameData
 {
 	LinkedList snake;
@@ -35,6 +42,7 @@ struct GameData
 	int highScore = 0;
 	GameState state = GameState::MainMenu;
 	int selectedOption = 0;
+	std::vector<Position> previousPositions;
 };
 
 
@@ -45,3 +53,4 @@ bool wallCollision(int nextX, int nextY);
 void moveSnake(GameData& game);
 void generateFood(const LinkedList& snake, Food& food);
 void restartGame(GameData& game);
+void savePreviousPositions(GameData& game);

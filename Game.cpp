@@ -99,6 +99,8 @@ void moveSnake(GameData& game)
 		}
 		else
 		{
+			savePreviousPositions(game);
+
 			game.snake.addFront(nextX, nextY);
 
 			if (foodEaten == false)
@@ -167,6 +169,7 @@ void restartGame(GameData& game)
 		game.snake.removeBack();
 	}
 	initializeSnake(game.snake);
+	savePreviousPositions(game);
 
 	// Reset snake direction
 	game.direction.x = 1;
@@ -188,4 +191,16 @@ void restartGame(GameData& game)
 
 	// reset Game State
 	game.state = GameState::Playing;
+}
+
+void savePreviousPositions(GameData& game)
+{
+	game.previousPositions.clear();
+
+	Node* current = game.snake.getHead();
+	while (current != nullptr)
+	{
+		game.previousPositions.push_back({ (*current).getX(), (*current).getY() });
+		current = (*current).getNextPtr();
+	}
 }
