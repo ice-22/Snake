@@ -36,3 +36,12 @@ struct GameData
 	GameState state = GameState::MainMenu;
 	int selectedOption = 0;
 };
+
+
+void initializeSnake(LinkedList& snake);
+void handleInput(const Direction& direction, std::queue<Direction>& inputQueue);
+bool selfCollision(const LinkedList& snake, int nextX, int nextY);
+bool wallCollision(int nextX, int nextY);
+void moveSnake(GameData& game);
+void generateFood(LinkedList& snake, Food& food);
+void restartGame(GameData& game);
