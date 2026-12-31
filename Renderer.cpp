@@ -106,11 +106,29 @@ void drawSnake(const GameData& game)
 		// Linear interpolation
 		if (i < game.previousPositions.size())
 		{
+
 			int previousX = game.previousPositions[i].x;
 			int previousY = game.previousPositions[i].y;
 
-			visualX = previousX + ((*current).getX() - previousX) * progress;
-			visualY = previousY + ((*current).getY() - previousY) * progress;
+			int movementX = (*current).getX() - previousX;
+			int movementY = (*current).getY() - previousY;
+
+			visualX = previousX + movementX * progress;
+			visualY = previousY + movementY * progress;
+
+			// Detect and fill corners
+			if (i > 0)
+			{
+				const Node* ahead = (*current).getPrevPtr();
+				int aheadMovementX = (*ahead).getX() - game.previousPositions[i - 1].x;
+				int aheadMovementY = (*ahead).getY() - game.previousPositions[i - 1].y;
+
+				if ((movementX != 0 && aheadMovementY != 0) ||
+					(movementY != 0 && aheadMovementX != 0))
+				{
+					DrawRectangle((*current).getX(), (*current).getY(), CELL_SIZE, CELL_SIZE, GREEN);
+				}
+			}
 		}
 
 		Rectangle segment = {
