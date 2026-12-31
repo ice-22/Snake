@@ -88,7 +88,7 @@ Node* LinkedList::getTail() const
 	return tail;
 }
 
-size_t LinkedList::getSize() const
+std::size_t LinkedList::getSize() const
 {
 	return size;
 }

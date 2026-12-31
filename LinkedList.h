@@ -31,7 +31,7 @@ public:
 	
 	Node* getHead() const;
 	Node* getTail() const;
-	size_t getSize() const;
+	std::size_t getSize() const;
 
 	void addFront(int newX, int newY); // adds a node in the front of the snake
 	void removeBack(); // removes the tail of the Linkedlist
