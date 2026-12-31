@@ -47,6 +47,12 @@ int main()
 		{
 			restartGame(game);
 		}
+
+		if (game.state == GameState::Quit)
+		{
+			break;
+		}
+
 		// Render at the updated positions
 		BeginDrawing();
 		ClearBackground(BLACK);
