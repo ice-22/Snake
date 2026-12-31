@@ -101,7 +101,7 @@ void drawFood(const Food& food)
 	DrawRectangle(food.x, food.y, CELL_SIZE, CELL_SIZE, RED);
 }
 
-void drawHUD(const int& score, const int& highScore, GameState state)
+void drawHUD(int score, int highScore, GameState state)
 {
 	constexpr int boarderThick = 5;
 	DrawRectangle(0, HUD_HEIGHT - boarderThick, SCREEN_WIDTH, boarderThick, GRAY);

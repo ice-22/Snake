@@ -8,5 +8,5 @@ void drawPauseMenu(int selectedOption);
 void drawOverlay();
 void drawSnake(const LinkedList& snake);
 void drawFood(const Food& food);
-void drawHUD(const int& score, const int& highScore, GameState state);
+void drawHUD(int score, int highScore, GameState state);
 void drawEndScreen(const char* text);
