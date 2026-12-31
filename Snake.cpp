@@ -59,9 +59,11 @@ struct GameData
 	int selectedOption = 0;
 };
 
+void drawMenu(const char* title, const char* option[], int optionCount, int selectedOption, int offset);
 void drawMainMenu(int selectedOption);
 void navigateMenu(int& selectedOption, int optionCount);
 void handleMainMenuInput(int& selectedOption, GameState& state);
+void drawOverlay();
 void drawPauseMenu(int selectedOption);
 void handlePauseInput(int& selectedOption, GameState& state);
 void handlePauseMenuInput(int& selectedOption, GameState& state);
@@ -160,66 +162,69 @@ int main()
 }
 
 
-void drawMainMenu(int selectedOption)
+
+void drawMenu(const char* title, const char* option[], int optionCount, int selectedOption, int offset)
 {
 	// Text Display:
-	int constexpr TITLE_FONT_SIZE = 70; // For text1: "SNAKE"
-	int constexpr OPTIONS_FONT_SIZE = 35; // For text2: "PLAY", and text3: "QUIT"
-	int constexpr TEXT_SPACING = 10; // For white spaces between text1 and text2
+	int constexpr TITLE_FONT_SIZE = 70; 
+	int constexpr OPTIONS_FONT_SIZE = 35;
+	int constexpr TEXT_SPACING = 10; // For white spaces
 
-	int textBlockHeight = TITLE_FONT_SIZE + (2 * OPTIONS_FONT_SIZE) + (2 * TEXT_SPACING);
+	int textBlockHeight = TITLE_FONT_SIZE + (optionCount * OPTIONS_FONT_SIZE) + (optionCount * TEXT_SPACING);
 
-	int textWidth1 = MeasureText("SNAKE", TITLE_FONT_SIZE);
-	int textWidth2 = MeasureText("PLAY", OPTIONS_FONT_SIZE);
-	int textWidth3 = MeasureText("QUIT", OPTIONS_FONT_SIZE);
+	// Display menu title
+	int titleWidth = MeasureText(title, TITLE_FONT_SIZE);
 
-	// For text1
-	int textPosX1, textPosY1;
-	textPosX1 = (SCREEN_WIDTH - textWidth1) / 2;
-	textPosY1 = ((SCREEN_HEIGHT - textBlockHeight) / 2);
+	int titlePosX, titlePosY;
+	titlePosX = (SCREEN_WIDTH - titleWidth) / 2;
+	titlePosY = ((SCREEN_HEIGHT - textBlockHeight) / 2);
 
-	DrawText("SNAKE", textPosX1, textPosY1, TITLE_FONT_SIZE, GREEN);
+	DrawText(title, titlePosX, titlePosY, TITLE_FONT_SIZE, GREEN);
 
-	// For text2
-	int textPosX2, textPosY2;
-	textPosX2 = (SCREEN_WIDTH - textWidth2) / 2;
-	textPosY2 = textPosY1 + TITLE_FONT_SIZE + TEXT_SPACING;
+	// Display options
+	int maxOptionWidth = 0;
 
-	DrawText("PLAY", textPosX2, textPosY2, OPTIONS_FONT_SIZE, WHITE);
+	const int firstOptionPosY = titlePosY + TITLE_FONT_SIZE + TEXT_SPACING;
+	int optionPosY = firstOptionPosY;
+	
+	for (int i = 0; i < optionCount; i++)
+	{
+		int optionWidth = MeasureText(option[i], OPTIONS_FONT_SIZE);
+		int optionPosX = (SCREEN_WIDTH - optionWidth) / 2;
 
-	// For text3
-	int textPosX3, textPosY3;
-	textPosX3 = (SCREEN_WIDTH - textWidth3) / 2;
-	textPosY3 = textPosY2 + OPTIONS_FONT_SIZE + TEXT_SPACING;
+		DrawText(option[i], optionPosX, optionPosY, OPTIONS_FONT_SIZE, WHITE);
 
-	DrawText("QUIT", textPosX3, textPosY3, OPTIONS_FONT_SIZE, WHITE);
+		optionPosY = optionPosY + OPTIONS_FONT_SIZE + TEXT_SPACING;
 
-	// Draw border for selected option
-	constexpr int OFFSET = 50;
+		if (optionWidth > maxOptionWidth)
+		{
+			maxOptionWidth = optionWidth;
+		}
+	}
+
 	constexpr float BORDER_THICKNESS = 4.0f;
 
-	int borderWidth = textWidth2 + (2 * OFFSET);
-	int borderHeight = textPosY3 - textPosY2;
+	int borderWidth = maxOptionWidth + (2 * offset);
+	int borderHeight = OPTIONS_FONT_SIZE + TEXT_SPACING;
 
 	int borderPosX = (SCREEN_WIDTH - borderWidth) / 2;
-	int borderPosY1 = textPosY2 - (TEXT_SPACING / 2);
-	int borderPosY2 = textPosY3 - (TEXT_SPACING / 2);
+	int borderPosY = firstOptionPosY + (selectedOption * (OPTIONS_FONT_SIZE + TEXT_SPACING)) - (TEXT_SPACING / 2);
 
-	// Initialize the border around PLAY
 	Rectangle border = {
 		float(borderPosX),
-		float(borderPosY1),
+		float(borderPosY),
 		float(borderWidth),
 		float(borderHeight)
 	};
 
-	// Move the border to QUIT if selected
-	if (selectedOption == 1)
-	{
-		border.y = float(borderPosY2);
-	}
-
 	DrawRectangleLinesEx(border, BORDER_THICKNESS, GREEN);
+}
+
+void drawMainMenu(int selectedOption)
+{
+	const char* options[] = { "PLAY", "QUIT" };
+
+	drawMenu("SNAKE", options, 2, selectedOption, 50);
 }
 
 void navigateMenu(int& selectedOption, int optionCount)
@@ -265,84 +270,21 @@ void handleMainMenuInput(int& selectedOption, GameState& state)
 	}
 }
 
-void drawPauseMenu(int selectedOption)
+void drawOverlay()
 {
 	//Grayed out background:
 	Color customColor = { 80, 80, 80 };
 	Color overlayColor = Fade(customColor, 0.5f);
 	DrawRectangle(0, HUD_HEIGHT, PLAY_AREA_WIDTH, PLAY_AREA_HEIGHT, overlayColor);
+}
 
-	// Text Display:
-	int constexpr TITLE_FONT_SIZE = 70; // For text1: "PAUSED"
-	int constexpr OPTIONS_FONT_SIZE = 35; // For text2: "PLAY", and text3: "RESTART", text4 "MAIN MENU"
-	int constexpr TEXT_SPACING = 10; // For white spaces between text1 and text2
+void drawPauseMenu(int selectedOption)
+{
+	drawOverlay();
 
-	int textBlockHeight = TITLE_FONT_SIZE + (3 * OPTIONS_FONT_SIZE) + (3 * TEXT_SPACING);
+	const char* options[] = { "RESUME", "RESTART", "MAIN MENU" };
 
-	int textWidth1 = MeasureText("PAUSED", TITLE_FONT_SIZE);
-	int textWidth2 = MeasureText("RESUME", OPTIONS_FONT_SIZE);
-	int textWidth3 = MeasureText("RESTART", OPTIONS_FONT_SIZE);
-	int textWidth4 = MeasureText("MAIN MENU", OPTIONS_FONT_SIZE);
-
-	// For text1
-	int textPosX1, textPosY1;
-	textPosX1 = (SCREEN_WIDTH - textWidth1) / 2;
-	textPosY1 = ((SCREEN_HEIGHT - textBlockHeight) / 2);
-
-	DrawText("PAUSED", textPosX1, textPosY1, TITLE_FONT_SIZE, GREEN);
-
-	// For text2
-	int textPosX2, textPosY2;
-	textPosX2 = (SCREEN_WIDTH - textWidth2) / 2;
-	textPosY2 = textPosY1 + TITLE_FONT_SIZE + TEXT_SPACING;
-
-	DrawText("RESUME", textPosX2, textPosY2, OPTIONS_FONT_SIZE, WHITE);
-
-	// For text3
-	int textPosX3, textPosY3;
-	textPosX3 = (SCREEN_WIDTH - textWidth3) / 2;
-	textPosY3 = textPosY2 + OPTIONS_FONT_SIZE + TEXT_SPACING;
-
-	DrawText("RESTART", textPosX3, textPosY3, OPTIONS_FONT_SIZE, WHITE);
-
-	// For text4
-	int textPosX4, textPosY4;
-	textPosX4 = (SCREEN_WIDTH - textWidth4) / 2;
-	textPosY4 = textPosY3 + OPTIONS_FONT_SIZE + TEXT_SPACING;
-
-	DrawText("MAIN MENU", textPosX4, textPosY4, OPTIONS_FONT_SIZE, WHITE);
-
-	// Draw border for selected option
-	constexpr int OFFSET = 25;
-	constexpr float BORDER_THICKNESS = 4.0f;
-
-	int borderWidth = textWidth4 + (2 * OFFSET);
-	int borderHeight = textPosY3 - textPosY2;
-
-	int borderPosX = (SCREEN_WIDTH - borderWidth) / 2;
-	int borderPosY1 = textPosY2 - (TEXT_SPACING / 2);
-	int borderPosY2 = textPosY3 - (TEXT_SPACING / 2);
-	int borderPosY3 = textPosY4 - (TEXT_SPACING / 2);
-
-	// Initialize the border around RESUME
-	Rectangle border = {
-		float(borderPosX),
-		float(borderPosY1),
-		float(borderWidth),
-		float(borderHeight)
-	};
-
-	// Move the border to the selected option
-	if (selectedOption == 1)
-	{
-		border.y = float(borderPosY2);
-	}
-	else if (selectedOption == 2)
-	{
-		border.y = float(borderPosY3);
-	}
-
-	DrawRectangleLinesEx(border, BORDER_THICKNESS, GREEN);
+	drawMenu("PAUSED", options, 3, selectedOption, 25);
 }
 
 void handlePauseInput(int& selectedOption, GameState& state)
@@ -606,10 +548,7 @@ void restartGame(GameData& game)
 
 void drawEndScreen(const char* text)
 {
-	//Grayed out background:
-	Color customColor = { 80, 80, 80 };
-	Color overlayColor = Fade(customColor, 0.5f);
-	DrawRectangle(0, HUD_HEIGHT, PLAY_AREA_WIDTH, PLAY_AREA_HEIGHT, overlayColor);
+	drawOverlay();
 
 	// Text Display:
 	int constexpr TITLE_FONT_SIZE = 50; // For text1: "GAME OVER"
