@@ -6,6 +6,12 @@
 #include <queue>
 #include <vector>
 
+enum class MovementStyle
+{
+	Classic,
+	Smooth
+};
+
 enum class GameState
 {
 	Playing,
@@ -14,7 +20,8 @@ enum class GameState
 	Won,
 	MainMenu,
 	Quit,
-	Restarting
+	Restarting,
+	Settings
 };
 
 struct Direction
@@ -44,6 +51,7 @@ struct GameData
 	int selectedOption = 0;
 	std::vector<Position> previousPositions;
 	Food previousFood;
+	MovementStyle movementStyle = MovementStyle::Smooth; // Default movement style
 };
 
 

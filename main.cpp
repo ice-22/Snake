@@ -43,6 +43,10 @@ int main()
 			// Moves the snake's coordinates
 			moveSnake(game);
 		}
+		else if (game.state == GameState::Settings)
+		{
+			handleSettingsMenuInput(game.selectedOption, game.movementStyle, game.state);
+		}
 
 		if (((game.state == GameState::Won || game.state == GameState::Lost) && IsKeyPressed(KEY_R))
 			|| game.state == GameState::Restarting)
@@ -63,11 +67,17 @@ int main()
 		{
 			drawMainMenu(game.selectedOption);
 		}
+		else if (game.state == GameState::Settings)
+		{
+			drawSettingsMenu(game.selectedOption, game.movementStyle);
+		}
 		else
 		{
 			if (game.state != GameState::Won)
 			{
-				if (game.state == GameState::Lost || game.accumulatedTime >= MOVE_INTERVAL)
+				if (game.movementStyle == MovementStyle::Classic ||
+					game.state == GameState::Lost ||
+					game.accumulatedTime >= MOVE_INTERVAL)
 				{
 					drawFood(game.food);
 				}

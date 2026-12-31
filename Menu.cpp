@@ -30,7 +30,7 @@ void navigateMenu(int& selectedOption, int optionCount)
 
 void handleMainMenuInput(int& selectedOption, GameState& state)
 {
-	navigateMenu(selectedOption, 2);
+	navigateMenu(selectedOption, 3);
 
 	if (IsKeyPressed(KEY_ENTER))
 	{
@@ -39,6 +39,11 @@ void handleMainMenuInput(int& selectedOption, GameState& state)
 			state = GameState::Restarting;
 		}
 		else if (selectedOption == 1)
+		{
+			state = GameState::Settings;
+			selectedOption = 0;
+		}
+		else if (selectedOption == 2)
 		{
 			state = GameState::Quit;
 		}
@@ -77,5 +82,30 @@ void handlePauseInput(int& selectedOption, GameState& state)
 	else if (state == GameState::Paused && IsKeyPressed(KEY_ESCAPE))
 	{
 		state = GameState::Playing;
+	}
+}
+
+void handleSettingsMenuInput(int& selectedOption, MovementStyle& movementStyle, GameState& state)
+{
+	navigateMenu(selectedOption, 2);
+
+	if (IsKeyPressed(KEY_ENTER))
+	{
+		if (selectedOption == 0)
+		{
+			if (movementStyle == MovementStyle::Classic)
+			{
+				movementStyle = MovementStyle::Smooth;
+			}
+			else
+			{
+				movementStyle = MovementStyle::Classic;
+			}
+		}
+		else if (selectedOption == 1)
+		{
+			state = GameState::MainMenu;
+			selectedOption = 1;
+		}
 	}
 }

@@ -65,9 +65,9 @@ void drawMenu(const char* title, const char* options[], int optionCount, int sel
 
 void drawMainMenu(int selectedOption)
 {
-	const char* options[] = { "PLAY", "QUIT" };
+	const char* options[] = { "PLAY", "SETTINGS", "QUIT" };
 
-	drawMenu("SNAKE", options, 2, selectedOption, 50);
+	drawMenu("SNAKE", options, 3, selectedOption, 50);
 }
 
 void drawPauseMenu(int selectedOption)
@@ -104,7 +104,7 @@ void drawSnake(const GameData& game)
 		float visualY = (*current).getY();
 
 		// Linear interpolation
-		if (i < game.previousPositions.size())
+		if (game.movementStyle == MovementStyle::Smooth && i < game.previousPositions.size())
 		{
 
 			int previousX = game.previousPositions[i].x;
@@ -199,4 +199,22 @@ void drawEndScreen(const char* text)
 	textPosY2 = textPosY1 + TITLE_FONT_SIZE + TEXT_SPACING;
 
 	DrawText("PRESS R TO RESTART", textPosX2, textPosY2, RESTART_FONT_SIZE, WHITE);
+}
+
+void drawSettingsMenu(int selectedOption, MovementStyle movementStyle)
+{
+	const char* movementText;
+
+	if (movementStyle == MovementStyle::Classic)
+	{
+		movementText = "MOVEMENT: CLASSIC";
+	}
+	else
+	{
+		movementText = "MOVEMENT: SMOOTH";
+	}
+
+	const char* options[] = { movementText, "BACK" };
+
+	drawMenu("SETTINGS", options, 2, selectedOption, 25);
 }

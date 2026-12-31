@@ -10,3 +10,4 @@ void drawSnake(const GameData& game);
 void drawFood(const Food& food);
 void drawHUD(int score, int highScore, GameState state);
 void drawEndScreen(const char* text);
+void drawSettingsMenu(int selectedOption, MovementStyle movementStyle);
