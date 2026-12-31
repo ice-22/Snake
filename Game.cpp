@@ -49,7 +49,7 @@ bool selfCollision(const LinkedList& snake, int nextX, int nextY)
 {
 	Node* current = snake.getHead();
 
-	for (std::size_t i = 0; i < snake.getSize() - 1; i++)
+	while (current != nullptr && (*current).getNextPtr() != nullptr)
 	{
 		if (nextX == (*current).getX() && (nextY == (*current).getY()))
 		{
