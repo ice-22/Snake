@@ -3,6 +3,8 @@
 
 #include <raylib.h>
 
+#include <algorithm>
+
 
 void drawMenu(const char* title, const char* options[], int optionCount, int selectedOption, int offset)
 {
@@ -85,14 +87,42 @@ void drawOverlay()
 	DrawRectangle(0, HUD_HEIGHT, PLAY_AREA_WIDTH, PLAY_AREA_HEIGHT, overlayColor);
 }
 
-void drawSnake(const LinkedList& snake)
+void drawSnake(const GameData& game)
 {
-	Node* current = snake.getHead();
+	float progress = std::clamp(game.accumulatedTime / MOVE_INTERVAL, 0.0f, 1.0f);
+	if (game.state == GameState::Won || game.state == GameState::Lost)
+	{
+		progress = 1.0f;
+	}
+
+	Node* current = game.snake.getHead();
+	std::size_t i = 0;
 
 	while (current != nullptr)
 	{
-		DrawRectangle((*current).getX(), (*current).getY(), CELL_SIZE, CELL_SIZE, GREEN);
+		float visualX = (*current).getX();
+		float visualY = (*current).getY();
+
+		// Linear interpolation
+		if (i < game.previousPositions.size())
+		{
+			int previousX = game.previousPositions[i].x;
+			int previousY = game.previousPositions[i].y;
+
+			visualX = previousX + ((*current).getX() - previousX) * progress;
+			visualY = previousY + ((*current).getY() - previousY) * progress;
+		}
+
+		Rectangle segment = {
+			visualX, 
+			visualY, 
+			float(CELL_SIZE), 
+			float(CELL_SIZE)
+		};
+		DrawRectangleRec(segment, GREEN);
+
 		current = (*current).getNextPtr();
+		i++;
 	}
 }
 

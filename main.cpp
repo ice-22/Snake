@@ -64,7 +64,7 @@ int main()
 		}
 		else
 		{
-			drawSnake(game.snake);
+			drawSnake(game);
 			drawHUD(game.score, game.highScore, game.state);
 
 			if (game.state != GameState::Won)

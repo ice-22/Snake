@@ -6,7 +6,7 @@ void drawMenu(const char* title, const char* options[], int optionCount, int sel
 void drawMainMenu(int selectedOption);
 void drawPauseMenu(int selectedOption);
 void drawOverlay();
-void drawSnake(const LinkedList& snake);
+void drawSnake(const GameData& game);
 void drawFood(const Food& food);
 void drawHUD(int score, int highScore, GameState state);
 void drawEndScreen(const char* text);
