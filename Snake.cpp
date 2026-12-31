@@ -1,6 +1,7 @@
 ﻿#include "Config.h"
 #include "Game.h"
 #include "Renderer.h"
+#include "Menu.h"
 #include "LinkedList.h"
 #include "Food.h"
 #include "HighScore.h"
@@ -8,11 +9,6 @@
 #include <raylib.h>
 
 #include <queue>
-
-void navigateMenu(int& selectedOption, int optionCount);
-void handleMainMenuInput(int& selectedOption, GameState& state);
-void handlePauseInput(int& selectedOption, GameState& state);
-void handlePauseMenuInput(int& selectedOption, GameState& state);
 
 int main()
 {
@@ -92,83 +88,4 @@ int main()
 	CloseWindow();
 
 	return 0;
-}
-
-
-void navigateMenu(int& selectedOption, int optionCount)
-{
-	if (IsKeyPressed(KEY_DOWN))
-	{
-		if (selectedOption == optionCount - 1)
-		{
-			selectedOption = 0;
-		}
-		else
-		{
-			selectedOption++;
-		}
-	}
-	else if (IsKeyPressed(KEY_UP))
-	{
-		if (selectedOption == 0)
-		{
-			selectedOption = optionCount - 1;
-		}
-		else
-		{
-			selectedOption--;
-		}
-	}
-}
-
-void handleMainMenuInput(int& selectedOption, GameState& state)
-{
-	navigateMenu(selectedOption, 2);
-	
-	if (IsKeyPressed(KEY_ENTER))
-	{
-		if (selectedOption == 0)
-		{
-			state = GameState::Restarting;
-		}
-		else if (selectedOption == 1)
-		{
-			state = GameState::Quit;
-		}
-	}
-}
-
-void handlePauseInput(int& selectedOption, GameState& state)
-{
-	if (state == GameState::Playing && IsKeyPressed(KEY_ESCAPE))
-	{
-		state = GameState::Paused;
-		selectedOption = 0;
-	}
-	else if (state == GameState::Paused && IsKeyPressed(KEY_ESCAPE))
-	{
-		state = GameState::Playing;
-	}
-}
-
-void handlePauseMenuInput(int& selectedOption, GameState& state)
-{
-	navigateMenu(selectedOption, 3);
-	
-	if (IsKeyPressed(KEY_ENTER))
-	{
-		if (selectedOption == 0)
-		{
-			state = GameState::Playing;
-		}
-		else if (selectedOption == 1)
-		{
-			state = GameState::Restarting;
-		}
-		else if (selectedOption == 2)
-		{
-			state = GameState::MainMenu;
-			selectedOption = 0;
-		}
-	}
 }
